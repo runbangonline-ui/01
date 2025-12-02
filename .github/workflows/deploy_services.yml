@@ -1,0 +1,93 @@
+name: RBJT • Deploy Microservices to VPS
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "gateway/**"
+      - "bff/**"
+      - "microservices/**"
+      - ".github/workflows/deploy_services.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy-services:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1) 拉取仓库
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      # 2) 配置 SSH（用于上传 tar 和执行 docker）
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_KEY }}
+
+      # 3) 加入 VPS host
+      - name: Add VPS to known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+
+      # 4) 创建上传目录
+      - name: Ensure VPS /srv/images exists
+        run: |
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} "mkdir -p /srv/images"
+
+      # 5) 构建所有微服务 Docker 镜像
+      - name: Build Docker Images
+        run: |
+          echo "Building all microservices..."
+          
+          docker build -t rbjt-gateway:latest ./gateway
+          docker save -o gateway.tar rbjt-gateway:latest
+
+          docker build -t rbjt-bff:latest ./bff
+          docker save -o bff.tar rbjt-bff:latest
+
+          docker build -t rbjt-user-service:latest ./microservices/user-service
+          docker save -o user-service.tar rbjt-user-service:latest
+
+          docker build -t rbjt-product-service:latest ./microservices/product-service
+          docker save -o product-service.tar rbjt-product-service:latest
+
+          docker build -t rbjt-order-service:latest ./microservices/order-service
+          docker save -o order-service.tar rbjt-order-service:latest
+
+          docker build -t rbjt-payment-service:latest ./microservices/payment-service
+          docker save -o payment-service.tar rbjt-payment-service:latest
+
+          docker build -t rbjt-shipping-service:latest ./microservices/shipping-service
+          docker save -o shipping-service.tar rbjt-shipping-service:latest
+
+          docker build -t rbjt-notification-service:latest ./microservices/notification-service
+          docker save -o notification-service.tar rbjt-notification-service:latest
+
+          docker build -t rbjt-search-service:latest ./microservices/search-service
+          docker save -o search-service.tar rbjt-search-service:latest
+
+      # 6) 上传 tar 到 VPS
+      - name: Upload images to VPS
+        run: |
+          rsync -avz \
+            *.tar \
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/srv/images/
+
+      # 7) 在 VPS 加载镜像并重启容器
+      - name: Load images & restart containers
+        run: |
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} "
+            cd /srv/images &&
+            for tar in *.tar; do
+              echo '→ Loading image: ' \$tar
+              docker load -i \$tar
+            done &&
+            echo '→ Restarting services ...' &&
+            docker compose -f /srv/services/docker-compose.yml up -d
+          "
+
+      - name: Complete
+        run: echo "Microservices deployed successfully!"
