@@ -1,0 +1,37 @@
+# RBJT Global • Web app Dockerfile v4.0 (final)
+FROM node:20-alpine AS builder
+
+# Enable pnpm via corepack
+RUN corepack enable && corepack prepare pnpm@9.0.0 --activate
+
+WORKDIR /app
+
+# IMPORTANT: build context must be /srv/repo/source/frontend
+COPY . .
+
+# Install all workspace dependencies (root + apps + packages)
+RUN pnpm install --frozen-lockfile
+
+# Build only the web app
+WORKDIR /app/apps/web
+RUN pnpm build
+
+# ===========================
+# Runtime image
+# ===========================
+FROM node:20-alpine AS runner
+
+# Enable pnpm here as well
+RUN corepack enable && corepack prepare pnpm@9.0.0 --activate
+
+WORKDIR /app
+
+# Copy entire monorepo (includes built .next and all workspace packages)
+COPY --from=builder /app ./
+
+WORKDIR /app/apps/web
+ENV NODE_ENV=production
+EXPOSE 3000
+
+# Use app's own start script
+CMD ["pnpm", "start"]

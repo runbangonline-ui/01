@@ -1,0 +1,10 @@
+{
+  "login_title": "RBJT Global • 内部运维登录",
+  "login_subtitle": "演示用单点登录表单，请选择合适的角色进入控制台。",
+  "email": "工作邮箱",
+  "password": "密码",
+  "role": "角色",
+  "sign_in": "登录",
+  "signing_in": "正在登录...",
+  "login_role_home": "RBJT Global • 内部运维登录"
+}
