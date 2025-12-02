@@ -3,50 +3,51 @@ name: RBJT • Sync Shell Scripts to VPS
 on:
   push:
     branches:
-      - main               # 推送 main 分支时同步
-  workflow_dispatch:        # 手动触发
+      - main
+    paths:
+      - "sh/**"                     # 只有 sh 目录变动时触发
+  workflow_dispatch:                # 支持手动触发
 
 jobs:
   sync-shell-scripts:
     runs-on: ubuntu-latest
 
     steps:
-      # 拉取仓库
-      - name: Checkout Repo
+      # 1) 拉取仓库
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 配置 SSH（使用 VPS_KEY 私钥）
+      # 2) 配置 SSH（使用 VPS_KEY）
       - name: Setup SSH
         uses: webfactory/ssh-agent@v0.8.0
         with:
           ssh-private-key: ${{ secrets.VPS_KEY }}
 
-      # 写入 known_hosts（确保 SSH 不会提示）
+      # 3) 将 VPS 写入 known_hosts
       - name: Add VPS to known_hosts
         run: |
           mkdir -p ~/.ssh
           ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
 
-      # 确保 VPS 端目录存在
-      - name: Ensure VPS /srv/sh exists
-        run: ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} "mkdir -p /srv/sh"
+      # 4) 确保 VPS 的 /srv/sh 存在
+      - name: Ensure /srv/sh exists
+        run: |
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+            "mkdir -p /srv/sh"
 
-      # ★ 修复：同步的是 sh/sh/ → /srv/sh/
-      # 你的仓库结构：
-      #   sh/sh/xxx.sh
-      # 最终希望落地：
-      #   /srv/sh/xxx.sh
-      - name: Sync shell scripts to VPS:/srv/sh
+      # 5) ★★ 最关键步骤：同步 GitHub 仓库的 sh/ 到 VPS:/srv/sh
+      #    这会覆盖所有文件，并删除 VPS 中多余的旧文件
+      - name: Sync sh/ to VPS:/srv/sh
         run: |
           rsync -avz --delete \
-            sh/sh/ \
+            sh/ \
             ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/srv/sh/
 
-      # ★ 设置所有脚本可执行，包括子目录的 .sh
-      - name: Set execute permissions
+      # 6) 设置所有 .sh 脚本递归可执行
+      - name: Set execute permissions for all scripts
         run: |
           ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
             "find /srv/sh -type f -name '*.sh' -exec chmod +x {} \;"
 
       - name: Complete
-        run: echo "Shell scripts synced to VPS:/srv/sh (updated & cleaned)"
+        run: echo "✓ Shell scripts synced to VPS:/srv/sh successfully!"
