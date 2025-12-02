@@ -1,0 +1,46 @@
+name: RBJT • Sync Shell Scripts to VPS
+
+on:
+  push:
+    branches:
+      - main           # 推送 main 分支时同步
+  workflow_dispatch:    # 手动触发
+
+jobs:
+  sync-shell-scripts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      # 设置 SSH（使用 VPS_KEY 私钥）
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_KEY }}
+
+      # 加入 known_hosts
+      - name: Add VPS to known_hosts
+        run: ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+
+      # 创建 VPS 端目录（保证存在）
+      - name: Ensure VPS /srv/sh exists
+        run: |
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} "mkdir -p /srv/sh"
+
+      # 使用 rsync 同步脚本
+      - name: Sync sh/ directory to VPS
+        run: |
+          rsync -avz --delete \
+            sh/ \
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/srv/sh/
+
+      # 设置执行权限
+      - name: Set permissions on VPS
+        run: |
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+            "chmod +x /srv/sh/*.sh || true"
+
+      - name: Complete
+        run: echo "Shell scripts successfully synced to VPS /srv/sh/"
