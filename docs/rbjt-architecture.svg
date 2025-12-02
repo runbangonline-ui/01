@@ -1,0 +1,71 @@
+<svg width="1400" height="820" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .title { font: bold 26px sans-serif; }
+    .subtitle { font: 16px sans-serif; }
+    .box { fill:#ffffff; stroke:#333333; stroke-width:1.5; rx:10; ry:10; }
+    .group-title { font:bold 18px sans-serif; }
+    .item { font:14px sans-serif; }
+    .arrow { stroke:#555; stroke-width:1.5; marker-end:url(#arrow); }
+  </style>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#555" />
+    </marker>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="700" y="40" text-anchor="middle" class="title">RBJT Global • 蓝绿部署 + Gateway + BFF + 微服务 架构</text>
+  <text x="700" y="65" text-anchor="middle" class="subtitle">Gateway:9000 → BFF:4000 → Services:4101-4105 • MySQL/Redis • /srv/blue-green</text>
+
+  <!-- 多端前端 -->
+  <rect x="50" y="110" width="1300" height="110" class="box" />
+  <text x="70" y="135" class="group-title">多端展示层 (Next.js / Admin / Mobile / Mini)</text>
+  <text x="80" y="165" class="item">• Web 前端 (Next.js / 8080 静态构建，运行时由 Gateway 9000 统一入口)</text>
+  <text x="580" y="165" class="item">• Admin / Mobile / Mini (8081/8082/8083) 通过 BFF/Gateway 访问</text>
+  <text x="80" y="195" class="item">说明：所有前端只访问 BFF，或经 Gateway 转发，不直接访问微服务或数据库。</text>
+
+  <!-- BFF 层 -->
+  <rect x="200" y="250" width="1000" height="90" class="box" />
+  <text x="220" y="275" class="group-title">统一 BFF 层 (Node.js + TypeScript + Express/Nest)</text>
+  <text x="230" y="305" class="item">• 对 Web/Admin/Mobile/Mini 提供聚合 API、视图模型转换、权限裁剪。</text>
+  <text x="230" y="330" class="item">• 外部经 Gateway (/bff) 访问；内部调用 user/product/order/payment/shipping。</text>
+
+  <!-- Gateway -->
+  <rect x="250" y="380" width="900" height="90" class="box" />
+  <text x="270" y="405" class="group-title">API Gateway (9000)</text>
+  <text x="280" y="435" class="item">• 统一认证、限流、熔断、重试、日志、路由、跨域、安全头、WebSocket 转发。</text>
+  <text x="280" y="460" class="item">• /bff → BFF；/api/user|product|order|payment|shipping → 各微服务；/ → 前端。</text>
+
+  <!-- 微服务层 -->
+  <rect x="120" y="520" width="560" height="210" class="box" />
+  <text x="140" y="545" class="group-title">微服务层 (Docker 网络)</text>
+  <text x="150" y="575" class="item">• user-service (4101): 用户/账号/权限</text>
+  <text x="150" y="600" class="item">• product-service (4102): 商品/类目/库存接口</text>
+  <text x="150" y="625" class="item">• order-service (4103): 订单/购物车/结算</text>
+  <text x="150" y="650" class="item">• payment-service (4104): 支付状态回调/账单</text>
+  <text x="150" y="675" class="item">• shipping-service (4105): 物流/发货/轨迹</text>
+
+  <!-- 数据层 -->
+  <rect x="720" y="520" width="300" height="210" class="box" />
+  <text x="740" y="545" class="group-title">数据层 (Data Layer)</text>
+  <text x="750" y="575" class="item">• MySQL (3306)：主业务数据库，schema/seed 位于 database/</text>
+  <text x="750" y="600" class="item">• Redis (6379)：缓存 / 会话 / 限流计数</text>
+  <text x="750" y="625" class="item">• （可选）Elasticsearch：搜索/日志</text>
+  <text x="750" y="650" class="item">• 迁移/备份：CI + prod-config/scripts</text>
+
+  <!-- Blue/Green Box -->
+  <rect x="1060" y="520" width="300" height="210" class="box" />
+  <text x="1080" y="545" class="group-title">蓝绿部署层 (/srv)</text>
+  <text x="1090" y="575" class="item">• /srv/prod-blue  : 当前或候选生产环境</text>
+  <text x="1090" y="600" class="item">• /srv/prod-green : 另一套生产环境</text>
+  <text x="1090" y="625" class="item">• /srv/prod → 指向 blue 或 green (软链接)</text>
+  <text x="1090" y="650" class="item">• GitHub Actions + deploy_bluegreen.sh</text>
+  <text x="1090" y="675" class="item">• ai_e2e_check.sh 健康检查 + 回滚策略</text>
+
+  <!-- Arrows -->
+  <line x1="700" y1="220" x2="700" y2="250" class="arrow" />
+  <line x1="700" y1="340" x2="700" y2="380" class="arrow" />
+  <line x1="700" y1="470" x2="420" y2="520" class="arrow" />
+  <line x1="700" y1="470" x2="850" y2="520" class="arrow" />
+</svg>
