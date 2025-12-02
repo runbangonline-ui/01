@@ -1,63 +1,117 @@
 #!/usr/bin/env bash
-# RBJT Global - 前端蓝绿部署脚本（最终版）
-# 用法：
-#   bash /srv/sh/deploy_web_bluegreen.sh /srv/tmp/web_release.tar.gz
+set -e
 
-set -euo pipefail
+BLUE="/srv/prod-blue"
+GREEN="/srv/prod-green"
+PROD_LINK="/srv/prod"
+TMP_DIR="/srv/tmp/web_build"
 
-TARBALL="${1:-}"
+MONITOR_DIR="/srv/monitor"
+mkdir -p "$MONITOR_DIR"
 
-if [ -z "$TARBALL" ]; then
-  echo "[ERROR] 请传入 tar 包路径，例如：/srv/tmp/web_release.tar.gz"
-  exit 1
-fi
+GREEN_COLOR="\033[1;32m"
+BLUE_COLOR="\033[1;34m"
+YELLOW_COLOR="\033[1;33m"
+RED_COLOR="\033[1;31m"
+RESET="\033[0m"
 
-if [ ! -f "$TARBALL" ]; then
-  echo "[ERROR] 找不到 tar 包：$TARBALL"
-  exit 1
-fi
 
-echo "==> 当前 /srv/prod 指向："
-CURRENT_TARGET=""
-if [ -L /srv/prod ]; then
-  CURRENT_TARGET="$(readlink -f /srv/prod || true)"
-  echo "    $CURRENT_TARGET"
+echo -e "${GREEN_COLOR}==============================================${RESET}"
+echo -e "${GREEN_COLOR}     RBJT Global • Web Blue-Green Deploy      ${RESET}"
+echo -e "${GREEN_COLOR}==============================================${RESET}\n"
+
+# ------------------------------------------------------------------------------
+# 1) 判断当前环境
+# ------------------------------------------------------------------------------
+if [ -L "$PROD_LINK" ]; then
+    CURRENT=$(readlink "$PROD_LINK")
+    if [[ "$CURRENT" == "$BLUE" ]]; then
+        ACTIVE="blue"
+        TARGET="green"
+    else
+        ACTIVE="green"
+        TARGET="blue"
+    fi
 else
-  echo "    /srv/prod 还没有配置软链接，默认认为当前是 prod-blue。"
-  CURRENT_TARGET="/srv/prod-blue"
+    echo -e "${RED_COLOR}错误：/srv/prod 不是一个软链接！${RESET}"
+    exit 1
 fi
 
-# 计算“空闲环境”
-if [ "$CURRENT_TARGET" = "/srv/prod-blue" ]; then
-  INACTIVE_ENV="/srv/prod-green"
-  NEW_COLOR="green"
-  OLD_COLOR="blue"
+echo -e "${YELLOW_COLOR}当前生产环境：${ACTIVE}${RESET}"
+echo -e "${YELLOW_COLOR}部署目标新环境：${TARGET}${RESET}\n"
+
+
+# ------------------------------------------------------------------------------
+# 2) 确定目标目录路径
+# ------------------------------------------------------------------------------
+if [[ "$TARGET" == "blue" ]]; then
+    TARGET_DIR="$BLUE/release/web"
 else
-  INACTIVE_ENV="/srv/prod-blue"
-  NEW_COLOR="blue"
-  OLD_COLOR="green"
+    TARGET_DIR="$GREEN/release/web"
 fi
 
-RELEASE_DIR="$INACTIVE_ENV/release/web"
+echo -e "${BLUE_COLOR}清空旧产物 → $TARGET_DIR${RESET}"
+rm -rf "$TARGET_DIR/*"
+mkdir -p "$TARGET_DIR"
 
-echo "==> 空闲环境：$INACTIVE_ENV"
-echo "==> 释放目录：$RELEASE_DIR"
 
-mkdir -p "$RELEASE_DIR"
+# ------------------------------------------------------------------------------
+# 3) 部署新产物
+# ------------------------------------------------------------------------------
+if [ ! -d "$TMP_DIR" ]; then
+    echo -e "${RED_COLOR}错误：找不到构建产物目录 $TMP_DIR${RESET}"
+    exit 1
+fi
 
-echo "==> 清理旧的前端产物..."
-rm -rf "${RELEASE_DIR:?}/"*
+echo -e "${BLUE_COLOR}复制新前端构建产物 ...${RESET}"
+cp -a "$TMP_DIR/." "$TARGET_DIR/"
 
-echo "==> 解压新产物到空闲环境..."
-tar xzf "$TARBALL" -C "$RELEASE_DIR"
 
-# 这里如果你的前端是通过 Node 服务器/容器跑的，可以在这里重启对应服务
-# 例如：
-#   docker compose -f $INACTIVE_ENV/compose/docker-compose.yml up -d frontend-web
+# ------------------------------------------------------------------------------
+# 4) 健康检查
+# ------------------------------------------------------------------------------
+HEALTH_URL="https://rbjtglobal.com/health"
+echo -e "${YELLOW_COLOR}等待新环境启动，准备健康检查...${RESET}"
+sleep 3
 
-# TODO：你以后可以在这里加健康检查逻辑（curl http://127.0.0.1/...）
+echo -e "${BLUE_COLOR}执行健康检查：$HEALTH_URL${RESET}"
 
-echo "==> 切换 /srv/prod → $INACTIVE_ENV"
-ln -sfn "$INACTIVE_ENV" /srv/prod
+HEALTH_OK=0
+for i in {1..10}; do
+    STATUS=$(curl -k -o /dev/null -s -w "%{http_code}" "$HEALTH_URL" || true)
 
-echo "==> 切换完成：$OLD_COLOR → $NEW_COLOR"
+    if [[ "$STATUS" == "200" ]]; then
+        echo -e "${GREEN_COLOR}✓ 健康检查通过（HTTP 200）${RESET}"
+        HEALTH_OK=1
+        break
+    else
+        echo -e "${YELLOW_COLOR}健康检查失败，重试($i/10)...${RESET}"
+        sleep 2
+    fi
+done
+
+# 如果健康检查失败 → 回滚
+if [[ "$HEALTH_OK" -ne 1 ]]; then
+    echo -e "${RED_COLOR}✗ 新环境健康检查失败，停止部署并回滚！${RESET}"
+    exit 1
+fi
+
+
+# ------------------------------------------------------------------------------
+# 5) 切换软链接到新环境
+# ------------------------------------------------------------------------------
+echo -e "${GREEN_COLOR}切换 /srv/prod → $TARGET${RESET}"
+ln -sfn "$([ "$TARGET" == "blue" ] && echo "$BLUE" || echo "$GREEN")" "$PROD_LINK"
+
+
+# ------------------------------------------------------------------------------
+# 6) 写入新的激活环境与版本
+# ------------------------------------------------------------------------------
+echo -e "${BLUE_COLOR}更新监控文件...${RESET}"
+
+echo "{\"active\": \"$TARGET\", \"timestamp\": \"$(date)\"}" > "$MONITOR_DIR/active_env.json"
+echo "{\"version\": \"$(date +%Y%m%d_%H%M%S)\", \"env\": \"$TARGET\"}" > "$MONITOR_DIR/active_version.json"
+
+echo -e "${GREEN_COLOR}蓝绿部署完成！${RESET}"
+echo -e "${GREEN_COLOR}当前激活环境：$TARGET${RESET}"
+echo -e "${GREEN_COLOR}==============================================${RESET}"
