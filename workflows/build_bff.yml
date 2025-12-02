@@ -1,0 +1,38 @@
+name: RBJT BFF • Build & Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-bff:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      # Build each BFF service (Node apps)
+      - name: Install deps & build web-bff
+        working-directory: bff/web-bff
+        run: |
+          npm install
+          npm run build
+          tar czf ../../web-bff.tar.gz .
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_KEY }}
+
+      - name: Upload tar to VPS
+        run: |
+          rsync -avz web-bff.tar.gz \
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/srv/tmp/web-bff.tar.gz
+
+      - name: Deploy BFF to VPS
+        run: |
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+            'bash /srv/sh/deploy_bff.sh web-bff /srv/tmp/web-bff.tar.gz'
