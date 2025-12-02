@@ -1,0 +1,5 @@
+{
+  "gateway": false,
+  "bff": false,
+  "mysql": false
+}

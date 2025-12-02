@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>RBJT Global — Monitoring Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --bg-card: #ffffff;
+      --bg-header: #0f172a;
+      --text-main: #0f172a;
+      --text-sub: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --border: #e5e7eb;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --warn: #d97706;
+    }
+
+    body.dark {
+      --bg: #020617;
+      --bg-card: #0b1220;
+      --bg-header: #020617;
+      --text-main: #e5e7eb;
+      --text-sub: #9ca3af;
+      --accent: #3b82f6;
+      --accent-soft: rgba(37, 99, 235, 0.2);
+      --border: #1f2933;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #1d4ed8 0, transparent 50%),
+        var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    .header {
+      background: linear-gradient(120deg, #0f172a, #1f2937);
+      color: #e5e7eb;
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.45);
+      margin-bottom: 24px;
+    }
+
+    .header-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 20%, #93c5fd, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.7);
+    }
+
+    .header-text h1 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .header-text p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .toolbar-group {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.02);
+    }
+
+    .toolbar-btn {
+      padding: 4px 10px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .toolbar-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .toolbar-label {
+      opacity: 0.7;
+      margin-right: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-secondary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .header-meta {
+        align-items: flex-start;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-secondary {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 16px;
+      padding: 14px 16px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(12px);
+    }
+
+    body.dark .card {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: rgba(51, 65, 85, 0.9);
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.8);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text-sub);
+    }
+
+    .pill-ok {
+      color: #16a34a;
+      border-color: rgba(34, 197, 94, 0.6);
+      background: rgba(22, 163, 74, 0.08);
+    }
+
+    .pill-bad {
+      color: #dc2626;
+      border-color: rgba(248, 113, 113, 0.7);
+      background: rgba(220, 38, 38, 0.08);
+    }
+
+    .key-value-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .key {
+      color: var(--text-sub);
+    }
+
+    .value {
+      font-weight: 500;
+    }
+
+    .env-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .env-dot-blue {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35);
+    }
+
+    .env-dot-green {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e, #86efac);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35);
+    }
+
+    .env-dot-unknown {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #6b7280;
+      box-shadow: 0 0 0 4px rgba(107, 114, 128, 0.25);
+    }
+
+    .env-badge.blue {
+      background: rgba(37, 99, 235, 0.08);
+      color: #1d4ed8;
+    }
+
+    .env-badge.green {
+      background: rgba(22, 163, 74, 0.08);
+      color: #15803d;
+    }
+
+    .env-badge.unknown {
+      background: rgba(107, 114, 128, 0.08);
+      color: #4b5563;
+    }
+
+    .progress-row {
+      margin-top: 8px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      transition: width 0.35s ease-out;
+    }
+
+    .service-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .service-name {
+      color: var(--text-sub);
+    }
+
+    .status-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-badge.ok {
+      background: rgba(22, 163, 74, 0.12);
+      color: #16a34a;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+    }
+
+    .status-badge.bad {
+      background: rgba(220, 38, 38, 0.1);
+      color: #dc2626;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .ssl-days {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .ssl-hint {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .ai-status {
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .ai-status.ok {
+      color: #16a34a;
+    }
+
+    .ai-status.bad {
+      color: #dc2626;
+    }
+
+    .ai-last {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body class="dark">
+<div class="page">
+  <!-- 顶部 Header -->
+  <header class="header">
+    <div class="header-main">
+      <div class="logo-badge">R</div>
+      <div class="header-text">
+        <h1 id="title">RBJT Global — 监控面板</h1>
+        <p id="subtitle">
+          实时监控 · 蓝绿部署 · SSL/HSTS · 核心服务状态
+        </p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="chip">
+        <div class="chip-dot"></div>
+        <span id="chip_env">Active: prod-blue</span>
+      </div>
+      <div class="small" id="chip_version">Version: unknown</div>
+    </div>
+  </header>
+
+  <!-- 工具栏：语言 + 主题 + 刷新间隔 -->
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <span class="toolbar-label" id="lang_label">语言</span>
+      <button class="toolbar-btn active" id="btn_lang_zh" onclick="setLang('zh')">
+        中文
+      </button>
+      <button class="toolbar-btn" id="btn_lang_en" onclick="setLang('en')">
+        EN
+      </button>
+    </div>
+
+    <div class="toolbar-group">
+      <span class="toolbar-label" id="theme_label">主题</span>
+      <button class="toolbar-btn active" id="btn_theme_dark" onclick="setTheme('dark')">
+        🌙
+      </button>
+      <button class="toolbar-btn" id="btn_theme_light" onclick="setTheme('light')">
+        ☀️
+      </button>
+    </div>
+
+    <div class="toolbar-group">
+      <span class="toolbar-label" id="refresh_label">刷新</span>
+      <button class="toolbar-btn" id="btn_refresh_10" onclick="setRefresh(10)">10s</button>
+      <button class="toolbar-btn" id="btn_refresh_30" onclick="setRefresh(30)">30s</button>
+      <button class="toolbar-btn active" id="btn_refresh_60" onclick="setRefresh(60)">60s</button>
+    </div>
+  </div>
+
+  <!-- 主栅格：部署 & 系统 -->
+  <section class="grid">
+    <!-- 左侧：部署 & AI & Docker -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="deploy_title">当前部署环境 (Deployment)</div>
+          <div class="card-sub" id="deploy_desc">
+            RBJT Global 线上蓝绿环境当前活跃版本
+          </div>
+        </div>
+        <span id="env_badge" class="env-badge unknown">
+          <span class="env-dot-unknown"></span>
+          <span id="env_text">unknown</span>
+        </span>
+      </div>
+      <div class="key-value-row">
+        <span class="key" id="env_label">环境：</span>
+        <span class="value" id="env_value">unknown</span>
+      </div>
+      <div class="key-value-row">
+        <span class="key" id="version_label">版本：</span>
+        <span class="value" id="version_value">unknown</span>
+      </div>
+      <div class="key-value-row">
+        <span class="key" id="ai_card_title">AI 全链路测试：</span>
+        <span class="value ai-status" id="ai_status_value">unknown</span>
+      </div>
+      <div class="ai-last" id="ai_last_value">Last run: unknown</div>
+
+      <hr style="border:none;border-top:1px dashed var(--border);margin:10px 0;" />
+
+      <div class="card-sub" id="docker_section_title">核心服务 (Docker)：</div>
+      <div class="service-row">
+        <span class="service-name">Gateway</span>
+        <span class="status-badge bad" id="svc_gateway">
+          <span class="status-dot"></span><span>Down</span>
+        </span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">BFF</span>
+        <span class="status-badge bad" id="svc_bff">
+          <span class="status-dot"></span><span>Down</span>
+        </span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">MySQL</span>
+        <span class="status-badge bad" id="svc_mysql">
+          <span class="status-dot"></span><span>Down</span>
+        </span>
+      </div>
+      <div class="small" id="docker_hint">
+        建议：以上任一为 Down，需要排查容器/服务状态。
+      </div>
+    </div>
+
+    <!-- 右侧：SSL & HSTS & 概览 -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="security_title">安全与证书 (Security)</div>
+          <div class="card-sub" id="security_desc">
+            证书与 HSTS 状态，建议保持绿区。
+          </div>
+        </div>
+        <span class="pill" id="security_pill">Online</span>
+      </div>
+
+      <div class="key-value-row" style="margin-top:4px;">
+        <span class="key" id="ssl_label">SSL 到期：</span>
+        <span class="value ssl-days" id="ssl_value">--</span>
+      </div>
+      <div class="ssl-hint" id="ssl_hint">
+        &gt; 30 天为绿色安全区，15–30 天建议计划续期，&lt; 15 天请尽快续期。
+      </div>
+
+      <div class="key-value-row" style="margin-top:10px;">
+        <span class="key" id="hsts_label">HSTS：</span>
+        <span class="value" id="hsts_value">unknown</span>
+      </div>
+      <div class="small" id="hsts_hint">
+        已包含 includeSubDomains & preload，满足 Chrome HSTS Preload 要求。
+      </div>
+    </div>
+  </section>
+
+  <!-- 次级栅格：系统资源 -->
+  <section class="grid-secondary">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="cpu_title">CPU 使用率</div>
+        <span class="pill" id="cpu_pill">Normal</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">
+          <span id="cpu_label">当前：</span>
+          <span id="cpu_value">--%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="cpu_bar"></div>
+        </div>
+      </div>
+      <div class="small" id="cpu_hint">
+        持续高于 80% 建议检查应用负载或扩容。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="mem_title">内存使用率</div>
+        <span class="pill" id="mem_pill">Normal</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">
+          <span id="mem_label">当前：</span>
+          <span id="mem_value">--%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="mem_bar"></div>
+        </div>
+      </div>
+      <div class="small" id="mem_hint">
+        持续高于 80% 可能导致应用不稳定，建议优化或扩容内存。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="disk_title">磁盘使用率</div>
+        <span class="pill" id="disk_pill">Normal</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">
+          <span id="disk_label">当前：</span>
+          <span id="disk_value">--%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="disk_bar"></div>
+        </div>
+      </div>
+      <div class="small" id="disk_hint">
+        建议保持 &lt; 80%，避免磁盘打满导致服务异常。
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  /************ 多语言字典（方案 B 企业风） ************/
+  const LANG = {
+    zh: {
+      title: "RBJT Global — 监控面板",
+      subtitle: "实时监控 · 蓝绿部署 · SSL/HSTS · 核心服务状态",
+      chip_env: "当前环境：",
+      chip_version: "当前版本：",
+      lang_label: "语言",
+      theme_label: "主题",
+      refresh_label: "刷新",
+      deploy_title: "当前部署环境 (Deployment)",
+      deploy_desc: "RBJT Global 线上蓝绿环境当前活跃版本",
+      env_label: "环境：",
+      version_label: "版本：",
+      ai_card_title: "AI 全链路测试：",
+      docker_section_title: "核心服务 (Docker)：",
+      docker_hint: "建议：以上任一为 Down，需要排查容器/服务状态。",
+      security_title: "安全与证书 (Security)",
+      security_desc: "证书与 HSTS 状态，建议保持绿区。",
+      security_pill: "在线",
+      ssl_label: "SSL 到期：",
+      ssl_hint:
+        "> 30 天为绿色安全区，15–30 天建议计划续期，< 15 天请尽快续期。",
+      hsts_label: "HSTS：",
+      hsts_hint:
+        "已包含 includeSubDomains & preload，满足 Chrome HSTS Preload 要求。",
+      cpu_title: "CPU 使用率",
+      cpu_label: "当前：",
+      cpu_hint: "持续高于 80% 建议检查应用负载或扩容。",
+      mem_title: "内存使用率",
+      mem_label: "当前：",
+      mem_hint: "持续高于 80% 可能导致应用不稳定，建议优化或扩容内存。",
+      disk_title: "磁盘使用率",
+      disk_label: "当前：",
+      disk_hint: "建议保持 < 80%，避免磁盘打满导致服务异常。",
+      status_ok: "运行中",
+      status_down: "异常",
+      ai_status_ok: "通过",
+      ai_status_fail: "失败",
+      ai_status_unknown: "未知",
+      ai_last_prefix: "最近执行：",
+      ssl_days_suffix: " 天",
+      pill_normal: "Normal",
+      pill_high: "High",
+      pill_critical: "Critical",
+    },
+    en: {
+      title: "RBJT Global — Monitoring Dashboard",
+      subtitle: "Live Monitoring · Blue/Green Deploy · SSL/HSTS · Core Services",
+      chip_env: "Active env:",
+      chip_version: "Active version:",
+      lang_label: "Language",
+      theme_label: "Theme",
+      refresh_label: "Refresh",
+      deploy_title: "Active Deployment",
+      deploy_desc: "Current active Blue/Green deployment in production.",
+      env_label: "Environment:",
+      version_label: "Version:",
+      ai_card_title: "AI E2E Test:",
+      docker_section_title: "Core Services (Docker):",
+      docker_hint:
+        "If any service is Down, please check container / process status.",
+      security_title: "Security & Certificates",
+      security_desc: "SSL certificate & HSTS preload status.",
+      security_pill: "Online",
+      ssl_label: "SSL Expires in:",
+      ssl_hint:
+        "> 30 days = safe, 15–30 days = plan renewal, < 15 days = renew ASAP.",
+      hsts_label: "HSTS:",
+      hsts_hint:
+        "includeSubDomains & preload detected. Ready for Chrome HSTS preload.",
+      cpu_title: "CPU Usage",
+      cpu_label: "Current:",
+      cpu_hint: "Sustained > 80% may require scaling or optimization.",
+      mem_title: "Memory Usage",
+      mem_label: "Current:",
+      mem_hint: "Sustained > 80% may lead to instability. Consider scaling.",
+      disk_title: "Disk Usage",
+      disk_label: "Current:",
+      disk_hint:
+        "Keep below 80% to avoid disk full issues and failed writes.",
+      status_ok: "Running",
+      status_down: "Down",
+      ai_status_ok: "Passed",
+      ai_status_fail: "Failed",
+      ai_status_unknown: "Unknown",
+      ai_last_prefix: "Last run:",
+      ssl_days_suffix: " days",
+      pill_normal: "Normal",
+      pill_high: "High",
+      pill_critical: "Critical",
+    },
+  };
+
+  let currentLang = "zh";
+  let refreshSec = 60;
+  let refreshTimer = null;
+
+  function setLang(lang) {
+    currentLang = lang;
+    const L = LANG[lang];
+
+    document.getElementById("title").innerText = L.title;
+    document.getElementById("subtitle").innerText = L.subtitle;
+    document.getElementById("lang_label").innerText = lang === "zh" ? "语言" : "Language";
+    document.getElementById("theme_label").innerText = L.theme_label;
+    document.getElementById("refresh_label").innerText = L.refresh_label;
+
+    document.getElementById("deploy_title").innerText = L.deploy_title;
+    document.getElementById("deploy_desc").innerText = L.deploy_desc;
+    document.getElementById("env_label").innerText = L.env_label;
+    document.getElementById("version_label").innerText = L.version_label;
+    document.getElementById("ai_card_title").innerText = L.ai_card_title;
+    document.getElementById("docker_section_title").innerText =
+      L.docker_section_title;
+    document.getElementById("docker_hint").innerText = L.docker_hint;
+
+    document.getElementById("security_title").innerText = L.security_title;
+    document.getElementById("security_desc").innerText = L.security_desc;
+    document.getElementById("security_pill").innerText = L.security_pill;
+    document.getElementById("ssl_label").innerText = L.ssl_label;
+    document.getElementById("ssl_hint").innerText = L.ssl_hint;
+    document.getElementById("hsts_label").innerText = L.hsts_label;
+    document.getElementById("hsts_hint").innerText = L.hsts_hint;
+
+    document.getElementById("cpu_title").innerText = L.cpu_title;
+    document.getElementById("cpu_label").innerText = L.cpu_label;
+    document.getElementById("cpu_hint").innerText = L.cpu_hint;
+    document.getElementById("mem_title").innerText = L.mem_title;
+    document.getElementById("mem_label").innerText = L.mem_label;
+    document.getElementById("mem_hint").innerText = L.mem_hint;
+    document.getElementById("disk_title").innerText = L.disk_title;
+    document.getElementById("disk_label").innerText = L.disk_label;
+    document.getElementById("disk_hint").innerText = L.disk_hint;
+
+    // 汉英按钮状态
+    document.getElementById("btn_lang_zh").classList.toggle("active", lang === "zh");
+    document.getElementById("btn_lang_en").classList.toggle("active", lang === "en");
+  }
+
+  function setTheme(theme) {
+    const body = document.body;
+    if (theme === "dark") {
+      body.classList.add("dark");
+    } else {
+      body.classList.remove("dark");
+    }
+    document.getElementById("btn_theme_dark").classList.toggle("active", theme === "dark");
+    document.getElementById("btn_theme_light").classList.toggle("active", theme === "light");
+  }
+
+  function setRefresh(sec) {
+    refreshSec = sec;
+    // 更新按钮状态
+    document.getElementById("btn_refresh_10").classList.toggle("active", sec === 10);
+    document.getElementById("btn_refresh_30").classList.toggle("active", sec === 30);
+    document.getElementById("btn_refresh_60").classList.toggle("active", sec === 60);
+
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(fetchAll, refreshSec * 1000);
+  }
+
+  async function loadJson(url) {
+    try {
+      const r = await fetch(url + "?_=" + Date.now()); // 防止缓存
+      if (!r.ok) return null;
+      return await r.json();
+    } catch {
+      return null;
+    }
+  }
+
+  function setEnvBadge(env) {
+    const badge = document.getElementById("env_badge");
+    const text = document.getElementById("env_text");
+    let cls = "unknown";
+    let dotClass = "env-dot-unknown";
+    if (env === "prod-blue" || env === "blue") {
+      cls = "blue";
+      dotClass = "env-dot-blue";
+    } else if (env === "prod-green" || env === "green") {
+      cls = "green";
+      dotClass = "env-dot-green";
+    }
+    badge.className = `env-badge ${cls}`;
+    badge.innerHTML = `<span class="${dotClass}"></span><span id="env_text">${env || "unknown"}</span>`;
+  }
+
+  function setProgress(idBar, idPill, value) {
+    const bar = document.getElementById(idBar);
+    const pill = document.getElementById(idPill);
+    const L = LANG[currentLang];
+
+    const val = Math.max(0, Math.min(100, Number(value) || 0));
+    bar.style.width = val + "%";
+
+    // 根据数值切换 pill 文本
+    if (val < 60) {
+      pill.innerText = L.pill_normal;
+      pill.className = "pill pill-ok";
+    } else if (val < 80) {
+      pill.innerText = L.pill_high;
+      pill.className = "pill";
+    } else {
+      pill.innerText = L.pill_critical;
+      pill.className = "pill pill-bad";
+    }
+  }
+
+  function setServiceStatus(elId, isUp) {
+    const el = document.getElementById(elId);
+    const L = LANG[currentLang];
+    if (isUp) {
+      el.className = "status-badge ok";
+      el.innerHTML = `<span class="status-dot"></span><span>${L.status_ok}</span>`;
+    } else {
+      el.className = "status-badge bad";
+      el.innerHTML = `<span class="status-dot"></span><span>${L.status_down}</span>`;
+    }
+  }
+
+  async function fetchAll() {
+    const L = LANG[currentLang];
+
+    const [envData, verData, aiData, sslData, hstsData, sysData, dockerData] =
+      await Promise.all([
+        loadJson("/monitor/active_env.json"),
+        loadJson("/monitor/active_version.json"),
+        loadJson("/monitor/ai_e2e_check_summary.json"),
+        loadJson("/monitor/ssl_days.json"),
+        loadJson("/monitor/hsts_status.json"),
+        loadJson("/monitor/sys_health.json"),
+        loadJson("/monitor/docker_status.json"),
+      ]);
+
+    // 环境 & 版本
+    const env = envData && envData.active ? envData.active : "unknown";
+    const version = verData && verData.version ? verData.version : "unknown";
+    document.getElementById("env_value").innerText = env;
+    document.getElementById("version_value").innerText = version;
+    document.getElementById("chip_env").innerText = `${L.chip_env} ${env}`;
+    document.getElementById("chip_version").innerText = `${L.chip_version} ${version}`;
+    setEnvBadge(env);
+
+    // AI E2E
+    let aiStatusText = L.ai_status_unknown;
+    let aiClass = "";
+    if (aiData && aiData.status) {
+      const s = String(aiData.status).toLowerCase();
+      if (s.includes("ok") || s.includes("pass")) {
+        aiStatusText = L.ai_status_ok;
+        aiClass = "ok";
+      } else if (s.includes("fail") || s.includes("error")) {
+        aiStatusText = L.ai_status_fail;
+        aiClass = "bad";
+      }
+    }
+    const aiEl = document.getElementById("ai_status_value");
+    aiEl.innerText = aiStatusText;
+    aiEl.className = `value ai-status ${aiClass}`;
+    document.getElementById("ai_last_value").innerText =
+      (L.ai_last_prefix || "Last run: ") +
+      (aiData && aiData.last_run ? aiData.last_run : "unknown");
+
+    // SSL
+    const days = sslData && sslData.days ? Number(sslData.days) : NaN;
+    let sslText = "--";
+    if (!isNaN(days)) sslText = days + L.ssl_days_suffix;
+    document.getElementById("ssl_value").innerText = sslText;
+
+    const sslVal = isNaN(days) ? 0 : days;
+    const secPill = document.getElementById("security_pill");
+    if (sslVal > 30) {
+      secPill.className = "pill pill-ok";
+    } else if (sslVal >= 15) {
+      secPill.className = "pill";
+    } else {
+      secPill.className = "pill pill-bad";
+    }
+
+    // HSTS
+    document.getElementById("hsts_value").innerText =
+      (hstsData && hstsData.status) || "unknown";
+
+    // 系统资源
+    if (sysData) {
+      const cpu = Number(sysData.cpu || 0);
+      const mem = Number(sysData.memory || 0);
+      const disk = Number(sysData.disk || 0);
+
+      document.getElementById("cpu_value").innerText = cpu.toFixed(1) + "%";
+      document.getElementById("mem_value").innerText = mem.toFixed(2) + "%";
+      document.getElementById("disk_value").innerText = disk.toFixed(0) + "%";
+
+      setProgress("cpu_bar", "cpu_pill", cpu);
+      setProgress("mem_bar", "mem_pill", mem);
+      setProgress("disk_bar", "disk_pill", disk);
+    }
+
+    // Docker 服务
+    const gwUp = dockerData && dockerData.gateway === true;
+    const bffUp = dockerData && dockerData.bff === true;
+    const mysqlUp = dockerData && dockerData.mysql === true;
+    setServiceStatus("svc_gateway", gwUp);
+    setServiceStatus("svc_bff", bffUp);
+    setServiceStatus("svc_mysql", mysqlUp);
+  }
+
+  // 初始化：默认中文 + 暗色 + 60s 刷新
+  setLang("zh");
+  setTheme("dark");
+  setRefresh(60);
+  fetchAll(); // 首次拉数据
+</script>
+</body>
+</html>
