@@ -1,0 +1,74 @@
+name: RBJT • Deploy Frontend (Blue-Green)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "frontend/**"                 # 前端变动才触发
+      - ".github/workflows/deploy_web_bluegreen.yml"
+
+  workflow_dispatch:
+
+jobs:
+  deploy-frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1) 拉取仓库
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2) 安装 Node.js（根据你项目需要调整版本）
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 3) 安装依赖并构建前端
+      - name: Install Dependencies
+        working-directory: ./frontend
+        run: |
+          npm install --force || true
+          npm install
+
+      - name: Build Frontend
+        working-directory: ./frontend
+        run: |
+          npm run build
+
+      # 4) 生成静态产物（Next.js → out 或 .next）
+      - name: Prepare Build Output
+        run: |
+          mkdir -p build_output
+          cp -r frontend/.next/standalone build_output/ || true
+          cp -r frontend/out/* build_output/ || true
+          cp -r frontend/.next/static build_output/ || true
+
+      # 5) 配置 SSH
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_KEY }}
+
+      # 6) 加入 known_hosts
+      - name: Add VPS to known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+
+      # 7) 将构建产物发送到 VPS（上传到 /srv/tmp/web_build）
+      - name: Upload frontend build to VPS
+        run: |
+          rsync -avz --delete \
+            ./build_output/ \
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/srv/tmp/web_build/
+
+      # 8) 在 VPS 执行蓝绿部署脚本
+      - name: Run Blue-Green Deploy Script on VPS
+        run: |
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+            "bash /srv/sh/deploy_web_bluegreen.sh"
+
+      - name: Complete
+        run: echo "Frontend successfully deployed with blue-green strategy!"
