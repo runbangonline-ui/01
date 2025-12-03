@@ -1,0 +1,239 @@
+📘 RBJT Global • /srv 目录安装手册（Website Factory Template）
+
+本文档描述如何用本仓库的 /srv 目录在任何新服务器上安装一个完整的 B2B 国际站。
+支持前端蓝绿部署、BFF、微服务、Gateway、Nginx 全自动化结构。
+
+#️⃣ 1. 目录结构说明
+/srv
+├── build/              # 构建层（可选）
+├── docs/               # 文档/图纸/API
+├── env/                # 环境变量（prod/prod-blue/prod-green）
+│   ├── prod/
+│   ├── prod-blue/
+│   └── prod-green/
+│
+├── monitor/            # 监控脚本 / E2E 检查 / SSL 检查
+├── nginx/              # Nginx 全局配置
+│   └── nginx.conf
+│
+├── prod -> /srv/prod-blue   # 当前激活环境（软链接自动切换）
+├── prod-blue/               # 蓝环境（前端产物 + 容器配置）
+├── prod-green/              # 绿环境
+│
+├── services/           # 所有后端服务（BFF/Gateway/Microservices）
+│
+├── sh/                 # 所有运维脚本（部署 / 监控 / 蓝绿切换）
+│   ├── deploy_web_bluegreen.sh
+│   ├── deploy_services.sh
+│   ├── start_prod.sh
+│   ├── rollback_blue.sh
+│   ├── rollback_green.sh
+│   └── env/
+│
+└── source/             # 全部源码（前端 + 后端 + 网关 + 数据库）
+
+#️⃣ 2. 新服务器安装步骤
+✔️ 第一步：上传整个 /srv 目录到新服务器
+
+在本地：
+
+scp -r srv root@NEW_SERVER:/srv
+
+
+上传完成后，新服务器将具有：
+
+前端蓝绿环境
+
+后端微服务
+
+BFF
+
+Gateway
+
+数据库 schema
+
+Nginx 配置
+
+部署脚本
+
+监控脚本
+
+#️⃣ 3. 安装运行环境（一次性）
+
+在新服务器执行：
+
+apt update -y
+apt install nginx docker.io docker-compose git -y
+systemctl enable docker
+
+#️⃣ 4. 配置 Nginx 域名（一次性）
+
+编辑 nginx 配置：
+
+nano /srv/nginx/nginx.conf
+
+
+测试：
+
+nginx -t
+
+
+应用：
+
+systemctl restart nginx
+
+#️⃣ 5. 导入数据库（如果使用 MySQL）
+
+进入数据库脚本目录：
+
+cd /srv/source/database
+
+
+初始化：
+
+mysql -u root -p < schema.sql
+
+
+（如需初始数据）
+
+mysql -u root -p < seed.sql
+
+#️⃣ 6. 配置生产环境 env
+
+编辑：
+
+nano /srv/env/prod/app.env
+nano /srv/env/prod/secrets.env
+
+
+主要需要修改：
+
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=你的数据库密码
+DB_NAME=rbjt_prod
+DOMAIN=yourdomain.com
+
+#️⃣ 7. 启动服务（后端 + 网关 + BFF）
+
+执行：
+
+chmod +x /srv/sh/*.sh
+sh /srv/sh/deploy_services.sh
+
+
+启动成功后，包含：
+
+Gateway（API 网关）
+
+BFF（Web / Mobile / MiniProgram）
+
+全部微服务（用户、商品、订单、支付、物流等）
+
+#️⃣ 8. 前端部署（蓝绿部署方式）
+构建产物自动放入：
+/srv/prod-blue/release/web/
+或
+/srv/prod-green/release/web/
+
+
+部署：
+
+sh /srv/sh/deploy_web_bluegreen.sh
+
+
+此脚本执行：
+
+检测当前激活环境（蓝/绿）
+
+将新前端产物放入未激活环境
+
+Nginx 重载
+
+环境切换
+
+更新 /srv/prod -> 指向新的版本
+
+自动记录版本
+
+#️⃣ 9. 蓝绿切换管理
+
+切换到蓝：
+
+sh /srv/sh/switch_to_blue.sh
+
+
+切换到绿：
+
+sh /srv/sh/switch_to_green.sh
+
+
+查看当前环境：
+
+sh /srv/sh/detect_active_env.sh
+
+#️⃣ 10. 回滚（Rollback）
+
+蓝 → 绿：
+
+sh /srv/sh/rollback_to_green.sh
+
+
+绿 → 蓝：
+
+sh /srv/sh/rollback_to_blue.sh
+
+#️⃣ 11. 系统健康检查（AI 自动生成）
+sh /srv/sh/ai_e2e_check.sh
+
+
+输出路径：
+
+/srv/monitor/ai_e2e_check_report.generated.md
+
+#️⃣ 12. 新站点克隆流程（网站工厂模式）
+
+你可以快速部署任意新客户网站：
+
+✔️ 客户 VPS 上执行：
+scp -r ./srv root@client-vps:/srv
+
+
+然后：
+
+mysql < schema.sql
+编辑 env
+sh deploy_services.sh
+sh deploy_web_bluegreen.sh
+
+
+网站上线。
+
+#️⃣ 13. 一键启动脚本（可选）
+sh /srv/sh/start_prod.sh
+
+
+用于：
+
+启动所有 Docker 服务
+
+检查端口
+
+启动前端环境
+
+启动 Nginx
+
+输出最终 URL
+
+#️⃣ 14. 目录说明结束
+
+你现在拥有一个：
+
+✔️ 可复制
+✔️ 可移植
+✔️ 可自动部署
+✔️ 支持蓝绿
+✔️ 支持微服务
+✔️ 支持 AI 构建
+
+的 B2B 网站工厂体系。

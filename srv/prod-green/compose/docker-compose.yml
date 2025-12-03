@@ -1,0 +1,18 @@
+version: "3.9"
+
+services:
+  web:
+    build:
+      # 构建上下文必须是整个 frontend，否则无法访问 shared
+      context: ../../source/frontend
+      dockerfile: web/Dockerfile
+    container_name: ${ENV_NAME}-web
+    ports:
+      - "${WEB_PORT}:3000"
+
+    env_file:
+      - ../env/${ENV_NAME}.env
+
+    volumes:
+      # 挂载整个 frontend（包含 web + shared）
+      - ../../source/frontend:/app/frontend

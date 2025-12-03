@@ -1,0 +1,753 @@
+{
+  "hero_title": "RBJT Global • Multi-region commerce cloud",
+  "hero_desc": "Low-latency commerce infrastructure built for cross-border buyers.",
+  "nav_home": "Home",
+  "nav_solutions": "Solutions",
+  "nav_products": "Products",
+  "nav_pricing": "Pricing",
+  "nav_docs": "Docs",
+  "nav_about": "About",
+  "nav_contact": "Contact",
+  "nav_business": "Business Services",
+  "nav_community": "Community",
+  "nav_support": "Support",
+  "nav_brand_tagline": "Multi-region commerce cloud",
+  "nav_demo_cta": "Book a demo",
+  "nav_account_label": "My account",
+  "nav_cart_label": "Cart",
+  "nav_account_overview": "Account dashboard",
+  "nav_account_orders": "Orders & quotes",
+  "nav_account_settings": "Account settings",
+  "nav_account_support": "Support center",
+  "nav_search_label": "Search RBJT catalog",
+  "nav_search_placeholder": "Search by keyword, SKU, or connector type",
+  "nav_search_hint": "Use keywords to jump straight to the right product family.",
+  "nav_search_result_link": "View details",
+  "nav_search_empty": "No products match this keyword yet.",
+  "not_found_label": "Page not found",
+  "not_found_title": "This page cannot be found",
+  "not_found_description": "We couldn't find this page in {language}. Try returning home or choose another language below.",
+  "not_found_back_home": "Back to homepage",
+  "not_found_support_cta": "Contact support",
+  "not_found_languages_label": "View supported languages",
+  "not_found_switch_locale": "Switch to",
+  "account_page_badge": "Login / Register",
+  "account_page_title": "Access your account or create one",
+  "account_page_description": "Sign in to manage orders, shipping addresses, and product lists, or create an account to get started.",
+  "account_create_title": "Create an account",
+  "account_create_subtitle": "After registering you can:",
+  "account_create_body": "Use a business email to finish signup and unlock sample ordering and saved lists instantly.",
+  "account_create_benefits": [
+    "Order samples (business email required)",
+    "Track orders",
+    "Save product lists",
+    "Access more resources",
+    "Receive product updates"
+  ],
+  "account_create_cta": "Create account",
+  "account_create_note": "Business emails help us accelerate sample review and shipping.",
+  "account_login_highlights": [
+    "Sample order history",
+    "Candidate product lists"
+  ],
+  "account_login_title": "Welcome!",
+  "account_login_description": "Sign in to access your orders, addresses, product lists, and more.",
+  "account_login_option_username": "Username",
+  "account_login_option_username_desc": "Use your RBJT username to view orders, quotes, and favorites.",
+  "account_login_option_email": "Email address",
+  "account_login_option_email_desc": "Verify with your linked email to keep your account in sync.",
+  "account_login_option_te": "Log in with TE Connectivity",
+  "account_login_option_te_desc": "Use your existing TE Connectivity credentials to access RBJT services seamlessly.",
+  "account_login_username_label": "Username or email",
+  "account_login_username_placeholder": "Enter username or email",
+  "account_login_email_label": "Email address",
+  "account_login_email_placeholder": "name@company.com",
+  "account_login_password_label": "Password",
+  "account_login_password_placeholder": "Enter your password",
+  "account_login_submit": "Sign in",
+  "account_login_te_action": "Continue to sign in",
+  "account_login_te_note": "Logging in with TE Connectivity keeps your lists and preferences aligned.",
+  "account_login_remember": "Remember me",
+  "account_login_forgot": "Forgot username or password?",
+  "account_login_error_required": "Please fill in this field.",
+  "account_login_error_email": "Enter a valid email address.",
+  "account_login_error_password": "Password must be at least 8 characters.",
+  "community_intro": "Connect with RBJT users, explore best practices, and grow together.",
+  "support_intro": "Reach our support team for tailored assistance and service guidance.",
+  "cta_primary": "Talk to sales",
+  "cta_secondary": "Explore products",
+  "footer_rights": "All rights reserved.",
+  "page_solutions_title": "Solutions tuned for your region",
+  "page_solutions_desc": "Localized deployment playbooks, certifications, and service partners.",
+  "page_products_title": "Product catalog",
+  "page_products_desc": "Curated 10 SKUs of automotive terminals, connectors, boots, and sealing plugs with specs, certifications, and delivery notes.",
+  "page_pricing_title": "Pricing and trade terms",
+  "page_pricing_desc": "Incoterms, tax handling, and lead times aligned to your warehouse.",
+  "page_docs_title": "Documentation hub",
+  "page_docs_desc": "APIs, onboarding guides, and compliance downloads per language.",
+  "page_contact_title": "Contact our team",
+  "page_contact_desc": "We reply within 24 hours with regional availability and pricing.",
+  "page_product_detail_title": "Product #{id}",
+  "page_product_detail_desc": "Localized product detail experience for locale {lng}.",
+  "assistant_title": "AI Assist",
+  "assistant_tagline": "Chat with our catalog and shipping playbook",
+  "assistant_intro": "Hi! Ask me about MOQ, stock location, packaging, or pricing.",
+  "assistant_placeholder": "Ask about MOQ, stock, or pricing…",
+  "assistant_send": "Send",
+  "assistant_sending": "Sending…",
+  "assistant_close": "Close chat",
+  "assistant_cta": "AI helper",
+  "assistant_label": "RBJT AI",
+  "assistant_you": "You",
+  "assistant_thinking": "Thinking with catalog context…",
+  "assistant_error": "Sorry, I couldn't reach the assistant. Here are quick catalog facts.",
+  "assistant_retry": "Retry",
+  "wechat_service_title": "WeChat service",
+  "wechat_service_subtitle": "Scan to reach our WeChat support concierge.",
+  "wechat_service_hint": "WeChat hotline • 7x24 service",
+  "wechat_service_reopen": "Open WeChat service",
+  "hero_badge": "Edge-grade control plane",
+  "hero_stats": [
+    {
+      "label": "Live devices",
+      "value": "182k",
+      "detail": "Realtime orchestration"
+    },
+    {
+      "label": "Avg. latency",
+      "value": "74 ms",
+      "detail": "Edge-to-cloud"
+    },
+    {
+      "label": "Regions",
+      "value": "140+",
+      "detail": "Localized delivery"
+    },
+    {
+      "label": "Firmware success",
+      "value": "99.98%",
+      "detail": "Guardrails on"
+    }
+  ],
+  "home_badge": "Multi-surface experience",
+  "home_title": "A cinematic console feel across every screen.",
+  "home_description": "Blend responsive glassmorphism, dark/light pairs, and live telemetry chips inspired by gl-inet design language. Your customers see the same refinement on desktop, mobile, or mini programs.",
+  "home_experience_tracks": [
+    {
+      "title": "Responsive web experience",
+      "description": "Adaptive layouts optimized for desktop, tablet, and ultra-wide screens with instant locale switching.",
+      "badge": "Web"
+    },
+    {
+      "title": "Dedicated mobile app",
+      "description": "Native-quality interactions, offline-ready browsing, and secure device onboarding from your phone.",
+      "badge": "iOS / Android"
+    },
+    {
+      "title": "Mini program & kiosk",
+      "description": "Lightweight entry points for retail counters, in-store demos, and QR-based quick starts.",
+      "badge": "Mini Program"
+    }
+  ],
+  "home_product_tiles": [
+    {
+      "name": "Edge connectivity",
+      "detail": "Secure routers, SD-WAN ready, and zero-touch provisioning across regions.",
+      "pill": "Hardware"
+    },
+    {
+      "name": "Cloud controller",
+      "detail": "Fleet observability, OTA rollout safety checks, and AI-assisted troubleshooting.",
+      "pill": "Cloud"
+    },
+    {
+      "name": "Mobile companion",
+      "detail": "One app to manage homes, branches, or pop-up stores with role-based access.",
+      "pill": "App"
+    },
+    {
+      "name": "Developer platform",
+      "detail": "Open APIs, webhook automations, and white-label UI kits for partners.",
+      "pill": "SDK"
+    }
+  ],
+  "home_support_highlights": [
+    {
+      "title": "24/7 online service window",
+      "detail": "Overseas clients get real-time answers on pricing, lead times, and integration timelines."
+    },
+    {
+      "title": "Commercial procurement guidance",
+      "detail": "Clarify MOQ, certifications, and bundled accessories before you place or modify an order."
+    },
+    {
+      "title": "After-sales troubleshooting",
+      "detail": "AI suggests fixes instantly while human experts stay on standby for escalations."
+    }
+  ],
+  "home_performance_stats": [
+    {
+      "label": "Global PoPs",
+      "value": "38",
+      "hint": "Carrier-grade acceleration layers"
+    },
+    {
+      "label": "Avg. latency",
+      "value": "<80 ms",
+      "hint": "Measured across 6 continents"
+    },
+    {
+      "label": "Device uptime",
+      "value": "99.99%",
+      "hint": "Redundant control plane"
+    },
+    {
+      "label": "Regions served",
+      "value": "140+",
+      "hint": "Localized support & logistics"
+    }
+  ],
+  "home_rollout_steps": [
+    {
+      "title": "Design & preview",
+      "detail": "Start with the RBJT design kit, theme tokens, and responsive shells that mirror gl-inet polish.",
+      "status": "Now"
+    },
+    {
+      "title": "Device onboarding",
+      "detail": "Pair routers, gateways, or hotspots with QR/NFC, then assign them to projects in seconds.",
+      "status": "T+5m"
+    },
+    {
+      "title": "Secure rollout",
+      "detail": "Push firmware and config waves with staged guardrails, rollback plans, and live observability.",
+      "status": "T+1h"
+    }
+  ],
+  "home_edge_moments": [
+    {
+      "badge": "Retail edge",
+      "title": "Pop-up stores ready in under 30 minutes",
+      "detail": "Drop-in SD-WAN, guest Wi-Fi, and payment priority lanes in one guided flow."
+    },
+    {
+      "badge": "Smart home",
+      "title": "Wi-Fi 7 feel with zero guesswork",
+      "detail": "Pre-tuned QoS, parental controls, and AI diagnostics the moment devices come online."
+    },
+    {
+      "badge": "Industrial",
+      "title": "Hardened fleets with cloud clarity",
+      "detail": "Observe sensors, cameras, and routers from a single cinematic dashboard."
+    }
+  ],
+  "home_design_preview": "Preview the design system",
+  "home_interface_tour": "Watch the interface tour",
+  "home_global_map_title": "Live fleet silhouettes",
+  "home_global_map_badge": "Global map",
+  "home_quick_view_label": "Quick view",
+  "home_quick_view_deployment": "Deployment",
+  "home_quick_view_name": "Retail Edge Kit",
+  "home_quick_view_status": "Healthy",
+  "home_quick_view_points": [
+    "Live traffic & policy sync",
+    "Guest Wi-Fi automation",
+    "OTA staged rollout"
+  ],
+  "home_support_heading": "Tech Support · AI assisted",
+  "home_support_description": "Ask RBJT AI about products, wiring diagrams, MOQ, lead time, and logistics. Human engineers are always one step behind the AI.",
+  "home_support_cta_ai": "Chat with RBJT AI",
+  "home_support_cta_human": "Contact human support",
+  "home_support_panel_title": "RBJT AI Assistant",
+  "home_support_panel_subtitle": "AI co-pilot for quotes and troubleshooting",
+  "home_support_status": "Online",
+  "home_support_prompt": "Hi, I’m RBJT AI.",
+  "home_support_prompt_detail": "Ask me anything about automotive connectors, wiring harnesses, or cross-border shipping.",
+  "home_support_explore": "Explore",
+  "home_support_chip_docs": "Product docs",
+  "home_support_chip_integrations": "Integration tips",
+  "home_support_chip_logistics": "Logistics",
+  "home_support_typing_label": "Typing:",
+  "home_support_typing_value": "Give me a wiring diagram for a 48V harness with waterproof connectors",
+  "home_support_typing_badge": "AI",
+  "home_performance_badge": "Performance",
+  "home_performance_title": "Global backbone tuned for real-time devices.",
+  "home_performance_description": "Your routers, apps, and mini programs all benefit from the same hardened control plane. We pair edge PoPs with smart routing so configuration pushes, firmware updates, and analytics remain fast everywhere.",
+  "home_control_title": "RBJT Control",
+  "home_control_subtitle": "Live device health · Last 24h",
+  "home_control_status": "Stable",
+  "home_control_metric_throughput": "Throughput",
+  "home_control_metric_online": "Online",
+  "home_control_metric_firmware": "Firmware",
+  "home_mobile_badge": "Mobile app",
+  "home_mobile_title": "Control your network from anywhere with the RBJT mobile app.",
+  "home_mobile_description": "Pair new devices in seconds, share secure guest Wi-Fi, monitor traffic, and receive proactive alerts. The app mirrors the web console so teams stay aligned across devices.",
+  "home_mobile_cta_app_store": "Get on App Store",
+  "home_mobile_cta_google": "Get on Google Play",
+  "home_mobile_cta_apk": "Download APK",
+  "home_mobile_card_title": "RBJT Mobile",
+  "home_mobile_card_subtitle": "Unified with the web console",
+  "home_mobile_card_status": "Live preview",
+  "home_mobile_placeholder": "App mockup placeholder — replace with real screenshots to showcase key flows like onboarding, firmware upgrades, and remote diagnostics.",
+  "home_mobile_feature_dark": "Dark & light",
+  "home_mobile_feature_dark_desc": "Auto theme",
+  "home_mobile_feature_offline": "Offline",
+  "home_mobile_feature_offline_desc": "Smart cache",
+  "home_mobile_feature_secure": "Secure",
+  "home_mobile_feature_secure_desc": "Biometric auth",
+  "home_ready_badge": "Ready to build",
+  "home_ready_title": "Let’s tailor RBJT Global to your devices and regions.",
+  "home_ready_desc": "Work with our solution architects to mirror the polish of gl-inet-grade experiences across all touchpoints.",
+  "home_ready_cta_primary": "Talk to an expert",
+  "home_ready_cta_secondary": "Explore docs",
+  "home_product_lineup_badge": "Product lineup",
+  "home_product_lineup_title": "Industrial-grade network, consumer-grade simplicity.",
+  "home_product_lineup_cta": "See all products",
+  "home_product_learn_more": "Learn more",
+  "products_intro_tagline": "Fresh automotive connector lineup",
+  "products_contact_hint": "Talk to sales for MOQ / samples",
+  "products_empty_state": "No products available right now.",
+  "products_empty_state_detail": "Please check back soon or contact our team.",
+  "products_catalog": [
+    {
+      "name": "IP67 Waterproof Terminal Kit",
+      "badge": "Hot",
+      "image": "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80",
+      "description": "Tinned terminals with preloaded silicone seals and boots.",
+      "tags": [
+        "Preloaded boot",
+        "Dual latch",
+        "RoHS"
+      ],
+      "specs": [
+        "-40°C to 125°C operating range",
+        "IP67 rating with drain channel",
+        "Crimp tooling available"
+      ]
+    },
+    {
+      "name": "Multi-core Circular Waterproof Connector",
+      "badge": "EV",
+      "image": "https://images.unsplash.com/photo-1508921340878-ba53e1f016ec?auto=format&fit=crop&w=1200&q=80",
+      "description": "6~12 cores, PA66 V0 housing for battery pack sensing and charge-port signals.",
+      "tags": [
+        "Flame retardant",
+        "Anti-vibration",
+        "125A"
+      ],
+      "specs": [
+        "Orange HV keying",
+        "Rated 1000V DC",
+        "Pressure vent & guide"
+      ]
+    },
+    {
+      "name": "High-voltage Orange Boot",
+      "badge": "HV",
+      "image": "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1200&q=80",
+      "description": "Elastic dual-seal boot compatible with mainstream 8mm² crimps.",
+      "tags": [
+        "Ozone resistant",
+        "Dual seal",
+        "Flexible"
+      ],
+      "specs": [
+        "500h salt spray",
+        "Supports heat-shrink",
+        "Tested with EV vendors"
+      ]
+    },
+    {
+      "name": "Micro Sealing Plug for Lamps",
+      "badge": "Lightweight",
+      "image": "https://images.unsplash.com/photo-1504805572947-34fad45aed93?auto=format&fit=crop&w=1200&q=80",
+      "description": "Silicone plugs for lamp housings.",
+      "tags": [
+        "Micro",
+        "UV resistant",
+        "Low insertion force"
+      ],
+      "specs": [
+        "Fits Ø1.5-3mm wires",
+        "Supports IP69K",
+        "100% visual inspection"
+      ]
+    },
+    {
+      "name": "TPEE Flexible Boot",
+      "badge": "Flexible",
+      "image": "https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d?auto=format&fit=crop&w=1200&q=80",
+      "description": "Bend-resistant boot for seats and door modules.",
+      "tags": [
+        "200k cycles",
+        "LSZH",
+        "Anti-scratch"
+      ],
+      "specs": [
+        "105°C rating",
+        "Black/gray/orange",
+        "Supports automated crimp"
+      ]
+    },
+    {
+      "name": "High-temp Pin Terminal",
+      "badge": "175°C",
+      "image": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+      "description": "Silver-plated pin terminal for under-hood zones.",
+      "tags": [
+        "Silver plated",
+        "Anti-vibration",
+        "Auto crimp"
+      ],
+      "specs": [
+        "18A per core",
+        "Retention ≥80N",
+        "Matches high-temp seals"
+      ]
+    },
+    {
+      "name": "OBD-II Diagnostic Connector",
+      "badge": "Service",
+      "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80",
+      "description": "16-pin connector with harness and dust cap.",
+      "tags": [
+        "OBD-II",
+        "Dust cap",
+        "Harness included"
+      ],
+      "specs": [
+        "Tin-plated pins",
+        "UL94 V0",
+        "Laser marking"
+      ]
+    },
+    {
+      "name": "Dashcam Power Harness",
+      "badge": "Aftermarket",
+      "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80",
+      "description": "Inline fuse and ACC/constant power split.",
+      "tags": [
+        "Inline fuse",
+        "Plug-and-play",
+        "QA report"
+      ],
+      "specs": [
+        "5V module",
+        "Drop-tested",
+        "Compatibility sheet"
+      ]
+    },
+    {
+      "name": "Waterproof Splitter for Trucks",
+      "badge": "Commercial",
+      "image": "https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7?auto=format&fit=crop&w=1200&q=80",
+      "description": "1-in-4-out splitter for lighting expansion.",
+      "tags": [
+        "IP69K",
+        "Fast install",
+        "Mounting base"
+      ],
+      "specs": [
+        "Tie-wrap slots",
+        "10A per branch",
+        "-55°C cold-proof"
+      ]
+    },
+    {
+      "name": "Rapid Repair Connector Kit",
+      "badge": "Kit",
+      "image": "https://images.unsplash.com/photo-1508610048659-a06dda07d033?auto=format&fit=crop&w=1200&q=80",
+      "description": "Assorted seals, terminals, crimps.",
+      "tags": [
+        "Onboard",
+        "Assorted",
+        "Ready stock"
+      ],
+      "specs": [
+        "1.0–2.5mm² wires",
+        "Crimp tool",
+        "RoHS/REACH"
+      ]
+    }
+  ],
+  "solutions_cases": [
+    {
+      "title": "EV Harness Front-end",
+      "subtitle": "High-vibration bay",
+      "summary": "HV boots, seals, and terminals delivered with compliance.",
+      "highlights": [
+        "HV boots",
+        "Crimp sheets",
+        "Pilot batch 2 weeks"
+      ],
+      "metric": "PPAP Level 3"
+    },
+    {
+      "title": "Cold-chain Trucks",
+      "subtitle": "Low-temp waterproof",
+      "summary": "Cold-proof splitters and seals for reefer lighting.",
+      "highlights": [
+        "-55°C tensile",
+        "Stable brackets",
+        "Vehicle BOM match"
+      ],
+      "metric": "<0.2% failure"
+    },
+    {
+      "title": "Service Network",
+      "subtitle": "Dealer quick repair",
+      "summary": "Universal terminals and kits reduce downtime.",
+      "highlights": [
+        "Ship 48h",
+        "Video SOPs",
+        "VIN matching"
+      ],
+      "metric": "35% labor saved"
+    },
+    {
+      "title": "Lighting Modules",
+      "subtitle": "Lightweight sealing",
+      "summary": "Micro plugs and UV boots meeting IP69K.",
+      "highlights": [
+        "3-step assembly",
+        "Automated glue",
+        "Optical test"
+      ],
+      "metric": "<4-week launch"
+    }
+  ],
+  "solutions_cta_hint": "Need a custom harness/boot? Talk with us",
+  "pricing_tiers": [
+    {
+      "name": "Sample / Engineering",
+      "price": "$0 / 5 sets",
+      "leadTime": "Ships within 72h",
+      "features": [
+        "Test report",
+        "Pick gauges",
+        "Bundled accessories"
+      ],
+      "note": "For validation and mockups."
+    },
+    {
+      "name": "Pilot Run",
+      "price": "$0.42+ per set",
+      "leadTime": "2-3 weeks",
+      "features": [
+        "Mix SKUs",
+        "Fixtures included",
+        "RoHS/REACH"
+      ],
+      "note": "Keeps pilots on schedule."
+    },
+    {
+      "name": "Mass Production",
+      "price": "Project-based",
+      "leadTime": "4-6 weeks",
+      "features": [
+        "Annual price lock",
+        "Laser marking",
+        "PPAP/IMDS"
+      ],
+      "note": "For platform rollouts."
+    }
+  ],
+  "docs_sections": [
+    {
+      "title": "Wiring & Assembly",
+      "description": "Crimp, boot re-covering, insertion force.",
+      "links": [
+        "Torque chart",
+        "Waterproof test",
+        "Defect gallery"
+      ]
+    },
+    {
+      "title": "Materials & Compliance",
+      "description": "SDS, RoHS/REACH, flame/weather tests.",
+      "links": [
+        "PA66 rating",
+        "Seal aging",
+        "IMDS ID"
+      ]
+    },
+    {
+      "title": "Vehicle Integration",
+      "description": "Pin-outs and sealing strategies.",
+      "links": [
+        "HV boot map",
+        "Lamp sealing",
+        "OBD spec"
+      ]
+    },
+    {
+      "title": "Logistics & Delivery",
+      "description": "Lead time, packaging, traceability.",
+      "links": [
+        "ESD rules",
+        "Batch coding",
+        "Shipping notes"
+      ]
+    }
+  ],
+  "contact_how_to_reach": "How to reach us",
+  "contact_response_sla": "Replies within 4 business hours.",
+  "contact_channels": [
+    {
+      "label": "Sales & Quotes",
+      "value": "sales@rbjt.global",
+      "note": "Pricing, MOQ, lead time"
+    },
+    {
+      "label": "Engineering",
+      "value": "me@rbjt.global",
+      "note": "Crimp, assembly, deviations"
+    },
+    {
+      "label": "After-sales & Logistics",
+      "value": "+86 755-0000 0000",
+      "note": "RMA, traceability, tracking"
+    }
+  ],
+  "contact_office_title": "Plants & Offices",
+  "contact_available": "By appointment",
+  "contact_offices": [
+    {
+      "region": "Shenzhen · Manufacturing",
+      "detail": "Crimping, molding, prototyping, PPAP support."
+    },
+    {
+      "region": "Shanghai · Engineering",
+      "detail": "Design reviews, OEM interface, resident service."
+    },
+    {
+      "region": "Rotterdam · Overseas Hub",
+      "detail": "Stock for boots, seals, OBD harnesses."
+    }
+  ],
+  "contact_support_window": "Technical hotline 7x12. Quality issues get escalation.",
+  "about_title": "RBJT Global · Automotive Connectivity Partner",
+  "about_story": "We deliver automotive terminals, connectors, boots, and sealing plugs for EV, commercial, and aftermarket teams.",
+  "about_stats": [
+    {
+      "label": "Annual sets shipped",
+      "value": "3.8M",
+      "hint": "HV/LV harnesses"
+    },
+    {
+      "label": "Lab validations",
+      "value": "12",
+      "hint": "Salt spray, thermal shock"
+    },
+    {
+      "label": "Regions served",
+      "value": "16",
+      "hint": "EU, LATAM"
+    },
+    {
+      "label": "Core patents",
+      "value": "9",
+      "hint": "Sealing & anti-misplug"
+    }
+  ],
+  "about_values_title": "How we ensure reliability",
+  "about_values": [
+    {
+      "title": "Closed-loop quality",
+      "detail": "Batch samples retain pull force, spray, insulation data."
+    },
+    {
+      "title": "Engineer-to-engineer",
+      "detail": "Tooling, SOPs, structural suggestions reduce cycles."
+    },
+    {
+      "title": "Transparent delivery",
+      "detail": "Visible milestones, expedite path, batch segregation."
+    },
+    {
+      "title": "Multi-region support",
+      "detail": "Shenzhen + Shanghai + EU stock covers diverse needs."
+    }
+  ],
+  "utility_widget_badge": "TTI Expert Alliance Member",
+  "utility_widget_contact": "Contact Mouser (Shanghai) Toll-free: 400-821-6111",
+  "utility_widget_feedback": "Feedback",
+  "utility_widget_location": "Change location",
+  "utility_widget_language_currency": "中文 ¥ RMB",
+  "utility_widget_account": "Account & orders",
+  "utility_widget_search_all": "All",
+  "utility_widget_search_resources": "Documentation",
+  "utility_widget_search_placeholder": "Search semiconductors, part numbers, keywords",
+  "utility_widget_search_button": "Search",
+  "utility_widget_recent_title": "Recent search",
+  "utility_widget_open": "Mouser-style quick bar",
+  "utility_widget_close": "Hide bar",
+  "language_switcher_label": "Switch language",
+  "assistant_missing": "Please enter a message.",
+  "assistant_too_long": "Message is too long. Please keep it under 800 characters.",
+  "assistant_rate_limited": "Too many requests from your network. Please slow down.",
+  "assistant_busy": "Assistant is busy. Here's a quick catalog reply.",
+  "assistant_fallback_model": "Model",
+  "assistant_fallback_moq": "MOQ",
+  "assistant_fallback_packaging": "Packaging",
+  "assistant_fallback_stock": "Stock",
+  "assistant_fallback_price": "Price",
+  "assistant_fallback_catalog_intro": "Here are quick facts for our top products:",
+  "hero_console_panel": {
+    "title": "RBJT Live Console",
+    "statusTag": "Synced",
+    "throughputLabel": "Throughput",
+    "throughputDelta": "+24%",
+    "throughputNote": "Edge PoPs boosted with QoS lanes.",
+    "securityTitle": "Security posture",
+    "securityStatus": "Live",
+    "securityNote": "Auto-mitigations and OTA guardrails.",
+    "securityMetrics": [
+      {
+        "label": "Critical",
+        "value": "0"
+      },
+      {
+        "label": "Warnings",
+        "value": "3"
+      },
+      {
+        "label": "Insights",
+        "value": "42"
+      }
+    ],
+    "capabilities": [
+      {
+        "title": "Multi-WAN",
+        "detail": "SD-WAN with cellular failover"
+      },
+      {
+        "title": "Zero-touch",
+        "detail": "Provision with QR or NFC tap"
+      },
+      {
+        "title": "AI assist",
+        "detail": "Guided fix flows in console"
+      }
+    ]
+  },
+  "home_multi_surface": {
+    "badge": "Multi-end experience",
+    "title": "One design system across web, mobile app, and mini programs.",
+    "description": "Ship consistent journeys anywhere your users are. We mirror the polish of premium device brands with fast-loading pages, thoughtful typography, and tactile interactions tuned for every screen size.",
+    "highlights": [
+      {
+        "title": "Adaptive layout shells",
+        "detail": "Desktop, tablet, ultra-wide, and kiosk-ready surfaces with responsive grid tokens."
+      },
+      {
+        "title": "Instant localization",
+        "detail": "Locale-aware typography, RTL-friendly controls, and a language switcher in every nav."
+      }
+    ],
+    "cta_download": "Download the app",
+    "cta_guidelines": "View design guidelines",
+    "cta_navigation": "See navigation states",
+    "render_hint": "4.7ms render"
+  }
+}
