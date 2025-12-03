@@ -1,3 +1,6 @@
 packages:
   - "apps/*"
-  - "shared"
+  - "backend/*"
+  - "backend/services/*"
+  - "packages/*"
+  - "infra/*"
