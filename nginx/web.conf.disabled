@@ -1,11 +1,34 @@
+# HTTP-only fallback server for environments without TLS termination.
+# Rename this file to "web.conf" to activate.
 server {
-    listen 80;
-    server_name rbjtglobal.com www.rbjtglobal.com;
+    listen      80 default_server;
+    listen      [::]:80 default_server;
+    server_name _;
 
-    root /srv/prod/release/web;
-    index index.html;
+    root  /var/www/B2Bweb/public;
+    index index.html index.htm;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    location = /healthz {
+        return 200 'ok';
+    }
+
+    location /assets/ {
+        alias /var/www/B2Bweb/assets/;
+        access_log off;
+        expires 30d;
+        add_header Cache-Control "public, max-age=2592000, immutable" always;
+        try_files $uri =404;
+    }
 
     location / {
-        try_files $uri $uri/ /index.html;
+        try_files $uri $uri/ @app;
+    }
+
+    location @app {
+        proxy_pass http://app_active;
     }
 }
+
