@@ -10,6 +10,7 @@ mkdir /srv
 2、在 Git Bash 执行：（把31.220.60.129替换成新VPS的IP地址）
 
 cd /e/RBJT/B2Bweb/srv
+
 scp -r * root@31.220.60.129:/srv
 
 
@@ -17,8 +18,11 @@ scp -r * root@31.220.60.129:/srv
 
 
 ssh root@31.220.60.129
+
 cd /srv
+
 chmod +x INSTALL.sh
+
 ./INSTALL.sh
 
 
