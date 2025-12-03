@@ -1,10 +1,10 @@
-name: RBJT • Sync GitHub Repo to VPS (/srv/git/)
+name: RBJT • Sync GitHub Repo → VPS:/srv/git/
 
 on:
   push:
     branches:
-      - main
-  workflow_dispatch:
+      - main             # 主分支更新时同步
+  workflow_dispatch:      # 支持手动执行
 
 jobs:
   sync-repo:
@@ -14,7 +14,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 0          # 保留完整结构
 
       - name: Setup SSH
         uses: webfactory/ssh-agent@v0.8.0
@@ -24,17 +24,15 @@ jobs:
       - name: Add VPS to known_hosts
         run: ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Ensure VPS directory exists
+      - name: Ensure VPS /srv/git exists
         run: |
-          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} "
-            mkdir -p /srv/git
-          "
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} "mkdir -p /srv/git"
 
-      - name: Sync entire repository to VPS /srv/git/
+      - name: Sync entire repository → VPS:/srv/git/
         run: |
           rsync -avz --delete \
             ./ \
             ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/srv/git/
 
-      - name: Complete
-        run: echo "GitHub repo successfully synced → VPS:/srv/git/"
+      - name: Completed
+        run: echo "🎉 GitHub Repo successfully synced to VPS:/srv/git/"
