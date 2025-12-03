@@ -1,8 +1,0 @@
-# Example override for local development when the standard pools are not reachable.
-# Rename this file to "upstream-active.conf" to activate.
-upstream app_active_dev {
-    zone app_active_dev 64k;
-    server 127.0.0.1:3000 max_fails=1 fail_timeout=10s;
-    keepalive 16;
-}
-
