@@ -7,6 +7,7 @@ import { ClientErrorBoundary } from "../components/ClientErrorBoundary";
 import { MonitoringBeacon } from "../components/MonitoringBeacon";
 import { getDictionary } from "../i18n/getDictionary";
 import { defaultLocale, resolveLocale, supportedLocales, type Locale } from "../i18n/languages";
+import { baseMetadata, languageAlternates, siteMetadataBase } from "../seo/siteMetadata";
 
 const LazyWeChatServiceWidget = dynamic(
   () => import("../components/WeChatServiceWidget").then((mod) => mod.WeChatServiceWidget),
@@ -24,15 +25,6 @@ const LazyAIAssistantLauncher = dynamic(
   },
 );
 
-const metadataBase = process.env.NEXT_PUBLIC_SITE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SITE_URL)
-  : new URL("https://www.rbjtglobal.com");
-
-const languageAlternates: Record<string, string> = Object.fromEntries(
-  supportedLocales.map((lng) => [lng, `/${lng}`]),
-);
-languageAlternates["x-default"] = `/${defaultLocale}`;
-
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -47,7 +39,8 @@ export async function generateMetadata({ params }: { params: { lng: string } }):
   const description = dict.hero_desc ?? "Low-latency commerce infrastructure built for cross-border buyers.";
 
   return {
-    metadataBase,
+    ...baseMetadata,
+    metadataBase: siteMetadataBase,
     title,
     description,
     alternates: {

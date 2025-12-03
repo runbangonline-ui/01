@@ -19,13 +19,22 @@ function buildUrl(path: string) {
   return `${API_BASE}${normalizedPath}`;
 }
 
-export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
+export type ApiRequestInit = RequestInit & {
+  revalidate?: number;
+  tags?: string[];
+};
+
+export async function apiGet<T>(path: string, init?: ApiRequestInit): Promise<T> {
+  const { revalidate, tags, cache = "no-store", headers, ...rest } = init ?? {};
+  const nextOptions = revalidate || tags ? { revalidate, tags } : undefined;
+
   const response = await fetch(buildUrl(path), {
-    cache: "no-store",
-    ...init,
+    cache,
+    next: nextOptions,
+    ...rest,
     headers: {
       Accept: "application/json",
-      ...(init?.headers as Record<string, string>),
+      ...(headers as Record<string, string>),
     },
   });
 
