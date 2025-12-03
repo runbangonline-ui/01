@@ -1,0 +1,11 @@
+server {
+    listen 80;
+    server_name rbjtglobal.com www.rbjtglobal.com;
+
+    root /srv/prod/release/web;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
