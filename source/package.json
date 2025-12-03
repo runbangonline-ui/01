@@ -1,0 +1,19 @@
+{
+  "name": "rbjt-frontend",
+  "version": "4.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "build:web": "pnpm --filter web build",
+    "start:web": "pnpm --filter web start",
+    "build:all": "pnpm -r build"
+  },
+  "devDependencies": {
+    "turbo": "2.6.1"
+  }
+}
