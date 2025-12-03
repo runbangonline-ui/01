@@ -1,4 +1,4 @@
-name: RBJT • Sync GitHub Repo → VPS:/srv/git/
+name: RBJT • Sync GitHub Repo → VPS:/srv/
 
 on:
   push:
@@ -24,15 +24,15 @@ jobs:
       - name: Add VPS to known_hosts
         run: ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Ensure VPS /srv/git exists
+      - name: Ensure VPS /srv exists
         run: |
-          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} "mkdir -p /srv/git"
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} "mkdir -p /srv"
 
-      - name: Sync entire repository → VPS:/srv/git/
+      - name: Sync entire repository → VPS:/srv/
         run: |
           rsync -avz --delete \
             ./ \
-            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/srv/git/
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/srv/
 
       - name: Completed
-        run: echo "🎉 GitHub Repo successfully synced to VPS:/srv/git/"
+        run: echo "🎉 GitHub Repo successfully synced to VPS:/srv/"
