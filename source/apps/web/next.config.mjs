@@ -1,29 +1,28 @@
 import path from "path";
 
-/** @type {import('next').NextConfig} */
 const nextConfig = {
-  // 👉 强制静态导出（与 deploy_web.sh 配合）
   output: "export",
-
-  // 👉 静态导出必须关闭 image 优化
-  images: {
-    unoptimized: true,
-  },
-
-  // 👉 静态多语言 或 HTML 导出尾部加 "/" 更稳（避免 404）
   trailingSlash: true,
+  images: { unoptimized: true },
 
-  // 👉 保留你原来的配置
-  experimental: {
-    externalDir: true,     // 允许从 monorepo 外读取文件
-  },
+  experimental: { externalDir: true },
 
   webpack: (config) => {
-    // 继续保留你之前的 shared alias
-    config.resolve.alias["shared"] = path.resolve(
-      __dirname,
-      "../../packages/shared"
-    );
+    const root = path.resolve(__dirname, "../../");
+
+    config.resolve.alias = {
+      ...config.resolve.alias,
+
+      "@api": path.join(root, "packages/api"),
+      "@auth": path.join(root, "packages/auth"),
+      "@config": path.join(root, "packages/config"),
+      "@hooks": path.join(root, "packages/hooks"),
+      "@i18n": path.join(root, "packages/i18n"),
+      "@shared": path.join(root, "packages/shared"),
+      "@ui": path.join(root, "packages/ui"),
+      "@utils": path.join(root, "packages/utils"),
+    };
+
     return config;
   },
 };
