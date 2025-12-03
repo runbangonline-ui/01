@@ -35,6 +35,7 @@ cp -f $SRC/nginx/mime.types $NGX_SYS/mime.types
 # 覆盖 conf.d/*
 echo "➡ 覆盖 conf.d ..."
 mkdir -p $NGX_CONF_D
+rm -f $NGX_CONF_D/*.conf
 cp -f $SRC/nginx/site.conf $NGX_CONF_D/site.conf
 cp -f $SRC/nginx/https-redirect.conf $NGX_CONF_D/https-redirect.conf
 cp -f $SRC/nginx/web.conf $NGX_CONF_D/web.conf
