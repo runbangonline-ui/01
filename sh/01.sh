@@ -14,6 +14,7 @@ PROD_LINK="/srv/prod"
 
 NGX_SYS="/etc/nginx"
 NGX_CONF_D="/etc/nginx/conf.d"
+NGX_SNIPPETS="/etc/nginx/snippets"
 
 echo "➡ 准备目录结构 ..."
 mkdir -p "$PROD_BLUE/release/web" "$PROD_GREEN/release/web"
@@ -44,7 +45,8 @@ mkdir -p "$NGX_CONF_D"
 rm -f "$NGX_CONF_D"/*.conf
 cp -f "$SRC/nginx/site.conf" "$NGX_CONF_D/site.conf"
 cp -f "$SRC/nginx/https-redirect.conf" "$NGX_CONF_D/https-redirect.conf"
-cp -f "$SRC/nginx/web.conf" "$NGX_CONF_D/web.conf"
+mkdir -p "$NGX_SNIPPETS"
+cp -f "$SRC/nginx/web.conf" "$NGX_SNIPPETS/web.conf"
 
 echo "➡ 测试 nginx 配置 ..."
 nginx -t
