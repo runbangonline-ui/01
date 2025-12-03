@@ -1,100 +1,56 @@
-#!/usr/bin/env bash
+#!/bin/bash
 set -e
 
-echo "============================================"
-echo "     RBJT Global — 蓝绿部署上线（最终版）"
-echo "============================================"
+echo "==========================================="
+echo "   RBJT Global — 一键上线（Blue-Green）"
+echo "==========================================="
 
 SRC="/srv/srv"
-NGINX_ETC="/etc/nginx"
-BLUE="/srv/prod-blue"
-GREEN="/srv/prod-green"
+NGX_SYS="/etc/nginx"
+NGX_CONF_D="/etc/nginx/conf.d"
 
-# --------------------------------------------------
-# 0) 检查源目录
-# --------------------------------------------------
-if [ ! -d "$SRC" ]; then
-  echo "❌ 错误：缺少 /srv/srv/，请确认 GitHub 同步成功"
-  exit 1
-fi
+echo "➡ 同步代码到 prod-blue & prod-green ..."
+rsync -av --delete $SRC/source/ /srv/prod-blue/release/source/
+rsync -av --delete $SRC/env/ /srv/prod-blue/env/
 
-echo "✔ 已确认 /srv/srv 存在"
+rsync -av --delete $SRC/source/ /srv/prod-green/release/source/
+rsync -av --delete $SRC/env/ /srv/prod-green/env/
 
-# --------------------------------------------------
-# 1) 蓝绿环境目录补齐
-# --------------------------------------------------
-mkdir -p $BLUE/{release/source,env,current}
-mkdir -p $GREEN/{release/source,env,current}
+echo "✔ 代码 & env 已同步"
 
-echo "✔ 蓝绿环境目录已初始化"
+# 写入版本号
+VERSION=$(date +"%Y%m%d-%H%M%S")
+echo "{\"version\":\"$VERSION\"}" > /srv/prod-blue/current/version.json
+echo "{\"version\":\"$VERSION\"}" > /srv/prod-green/current/version.json
+echo "✔ 版本号：$VERSION"
 
-# --------------------------------------------------
-# 2) 同步代码 & env
-# --------------------------------------------------
-rsync -av --delete "$SRC/source/" "$BLUE/release/source/"
-rsync -av --delete "$SRC/env/" "$BLUE/env/"
+echo "➡ 切换 upstream-active.conf → upstream-blue.conf"
+ln -sf /srv/srv/nginx/upstream-blue.conf /srv/srv/nginx/upstream-active.conf
+ln -sf /srv/srv/nginx/upstream-blue.conf $NGX_CONF_D/upstream.conf
 
-rsync -av --delete "$SRC/source/" "$GREEN/release/source/"
-rsync -av --delete "$SRC/env/" "$GREEN/env/"
+echo "➡ 覆盖系统 nginx 配置 ..."
+cp -f $SRC/nginx/nginx.conf $NGX_SYS/nginx.conf
+cp -f $SRC/nginx/mime.types $NGX_SYS/mime.types
 
-echo "✔ 代码 & env 已同步到蓝绿环境"
+# 覆盖 conf.d/*
+echo "➡ 覆盖 conf.d ..."
+mkdir -p $NGX_CONF_D
+cp -f $SRC/nginx/site.conf $NGX_CONF_D/site.conf
+cp -f $SRC/nginx/https-redirect.conf $NGX_CONF_D/https-redirect.conf
+cp -f $SRC/nginx/web.conf $NGX_CONF_D/web.conf
 
-# --------------------------------------------------
-# 3) 写入版本号
-# --------------------------------------------------
-VERSION=$(date +%Y%m%d-%H%M%S)
-echo "{\"version\":\"$VERSION\"}" > "$BLUE/current/version.json"
-echo "{\"version\":\"$VERSION\"}" > "$GREEN/current/version.json"
+# upstream 动态链接
+ln -sf $SRC/nginx/upstream-blue.conf $NGX_CONF_D/upstream.conf
 
-echo "✔ 写入版本号：$VERSION"
+echo "➡ 测试 nginx 配置 ..."
+nginx -t
 
-# --------------------------------------------------
-# 4) 切换 upstream → BLUE
-# --------------------------------------------------
-ln -sfn "$SRC/nginx/upstream-blue.conf" "$SRC/nginx/upstream-active.conf"
+echo "➡ 重启 nginx ..."
+systemctl restart nginx
 
-echo "✔ upstream-active.conf 已切换到 BLUE"
+echo "➡ 切换 /srv/prod → prod-blue"
+ln -sfn /srv/prod-blue /srv/prod
 
-# --------------------------------------------------
-# 5) 覆盖系统 Nginx 配置（非容器）
-# --------------------------------------------------
-echo "➡ 覆盖 nginx.conf ..."
-cp -f "$SRC/nginx/nginx.conf" "$NGINX_ETC/nginx.conf"
-
-echo "➡ 覆盖 mime.types ..."
-cp -f "$SRC/nginx/mime.types" "$NGINX_ETC/mime.types"
-
-echo "➡ 覆盖 conf.d/ ..."
-mkdir -p "$NGINX_ETC/conf.d"
-rsync -av --delete "$SRC/nginx/conf.d/" "$NGINX_ETC/conf.d/"
-
-echo "✔ 所有 Nginx 配置已覆盖"
-
-# --------------------------------------------------
-# 6) 测试 Nginx 配置
-# --------------------------------------------------
-echo "➡ 测试 Nginx 配置..."
-if nginx -t; then
-  echo "✔ Nginx 配置正确"
-else
-  echo "❌ Nginx 配置错误，请检查 /srv/srv/nginx 目录！"
-  exit 1
-fi
-
-# --------------------------------------------------
-# 7) 重载系统 Nginx（没有容器）
-# --------------------------------------------------
-echo "➡ 重载 Nginx..."
-systemctl reload nginx || systemctl restart nginx
-
-echo "✔ Nginx 已启动"
-
-# --------------------------------------------------
-# 8) set active = BLUE
-# --------------------------------------------------
-ln -sfn "$BLUE" /srv/prod
-echo "✔ /srv/prod 已指向 BLUE"
-
-echo "============================================"
-echo "🎉 部署成功！当前环境：prod-blue"
-echo "============================================"
+echo "==========================================="
+echo "🎉 部署成功！当前使用：BLUE"
+echo "==========================================="
