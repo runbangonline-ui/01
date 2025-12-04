@@ -13,29 +13,29 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # ① 先安装 pnpm（必须在 setup-node 前）
+      # 第1步：安装 pnpm（必须先安装）
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
 
-      # ② 再安装 Node，并启用 pnpm 缓存
+      # 第2步：安装 Node（禁止自动缓存 pnpm）
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 18
-          cache: "pnpm"
+          cache: 'none'   # ← 关键修复（不再检查 pnpm-lock.yaml）
 
       - name: Verify Versions
         run: |
           node -v
           pnpm -v
 
-      # ③ 构建产物
+      # 第3步：构建产物
       - name: Build Artifacts
         run: bash build/build-server.sh
 
-      # ④ 上传到 VPS
+      # 第4步：上传到 VPS
       - name: Upload to VPS
         uses: appleboy/scp-action@master
         with:
@@ -45,7 +45,7 @@ jobs:
           source: "build/artifacts/*"
           target: "/srv/upload"
 
-      # ⑤ 执行部署脚本
+      # 第5步：执行部署脚本
       - name: Run Deploy Script
         uses: appleboy/ssh-action@master
         with:
