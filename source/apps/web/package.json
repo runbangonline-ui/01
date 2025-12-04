@@ -6,8 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start --webpack",
-    "export": "next export -o out",
-    "build:static": "next build --webpack && next export -o out"
+    "export": "next build --webpack",
+    "build:static": "next build --webpack"
   },
   "dependencies": {
     "next": "^16.0.7",
