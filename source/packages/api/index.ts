@@ -1,4 +1,4 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
+export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost";
 
 export type ApiResponse<T> = {
   data: T;
@@ -20,23 +20,29 @@ function buildUrl(path: string) {
 }
 
 export type ApiRequestInit = RequestInit & {
+  next?: {
+    revalidate?: number;
+    tags?: string[];
+  };
   revalidate?: number;
   tags?: string[];
 };
 
 export async function apiGet<T>(path: string, init?: ApiRequestInit): Promise<T> {
   const { revalidate, tags, cache = "no-store", headers, ...rest } = init ?? {};
-  const nextOptions = revalidate || tags ? { revalidate, tags } : undefined;
+  const nextOptions = revalidate || tags ? { revalidate, tags } : rest.next;
 
-  const response = await fetch(buildUrl(path), {
+  const requestInit: ApiRequestInit = {
+    ...rest,
     cache,
     next: nextOptions,
-    ...rest,
     headers: {
       Accept: "application/json",
       ...(headers as Record<string, string>),
     },
-  });
+  };
+
+  const response = await fetch(buildUrl(path), requestInit);
 
   if (!response.ok) {
     const message = await response.text();
