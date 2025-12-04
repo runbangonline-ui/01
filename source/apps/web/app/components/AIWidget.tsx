@@ -1,6 +1,22 @@
-// EN: Placeholder for AI assistant side panel.
-// ZH: AI 助手侧边面板占位组件（后续可接入真实聊天逻辑）。
+"use client";
+
+import { useState } from "react";
+import { AIChatAssistant } from "./AIChatAssistant";
 
 export function AIWidget() {
-  return null;
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      {open && <AIChatAssistant />}
+      {!open && (
+        <button
+          className="fixed bottom-6 right-6 z-40 rounded-full bg-blue-600 text-white px-4 py-3 shadow-lg"
+          onClick={() => setOpen(true)}
+        >
+          AI
+        </button>
+      )}
+    </>
+  );
 }
