@@ -7,12 +7,7 @@ import { ClientErrorBoundary } from "../components/ClientErrorBoundary";
 import { MonitoringBeacon } from "../components/MonitoringBeacon";
 
 import { getDictionary } from "../i18n/getDictionary";
-import { defaultLocale, resolveLocale, supportedLocales, type Locale } from "../i18n/languages";
-
-import {
-  LazyWeChatServiceWidget,
-  LazyAIAssistantLauncher,
-} from "../components/ClientWidgets.client";
+import { resolveLocale, supportedLocales, type Locale } from "../i18n/languages";
 
 import {
   baseMetadata,
@@ -82,10 +77,6 @@ export default async function LocaleLayout({
     <div data-locale={lng} className="relative min-h-screen bg-white text-slate-900">
       <div className="relative z-10">
         <Navbar lng={lng} dict={dict} />
-
-        {/* 这两个组件已移至 Client Component 文件，避免 ssr:false 报错 */}
-        <LazyWeChatServiceWidget dict={dict} />
-        <LazyAIAssistantLauncher />
 
         <ClientErrorBoundary
           title="We hit a snag"
