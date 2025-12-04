@@ -1,36 +1,34 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import dynamic from "next/dynamic";
+
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { ClientErrorBoundary } from "../components/ClientErrorBoundary";
 import { MonitoringBeacon } from "../components/MonitoringBeacon";
+
 import { getDictionary } from "../i18n/getDictionary";
 import { defaultLocale, resolveLocale, supportedLocales, type Locale } from "../i18n/languages";
-import { baseMetadata, languageAlternates, siteMetadataBase } from "../seo/siteMetadata";
 
-const LazyWeChatServiceWidget = dynamic(
-  () => import("../components/WeChatServiceWidget").then((mod) => mod.WeChatServiceWidget),
-  {
-    ssr: false,
-    loading: () => null,
-  },
-);
+import {
+  LazyWeChatServiceWidget,
+  LazyAIAssistantLauncher,
+} from "../components/ClientWidgets.client";
 
-const LazyAIAssistantLauncher = dynamic(
-  () => import("../components/AIAssistantLauncher").then((mod) => mod.AIAssistantLauncher),
-  {
-    ssr: false,
-    loading: () => null,
-  },
-);
+import {
+  baseMetadata,
+  languageAlternates,
+  siteMetadataBase
+} from "../seo/siteMetadata";
 
+// 禁止动态参数
 export const dynamicParams = false;
 
+// 静态构建多语言页面
 export function generateStaticParams() {
   return supportedLocales.map((lng) => ({ lng }));
 }
 
+// 动态生成 metadata
 export async function generateMetadata({ params }: { params: { lng: string } }): Promise<Metadata> {
   const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
@@ -63,8 +61,7 @@ export async function generateMetadata({ params }: { params: { lng: string } }):
   };
 }
 
-// EN: Per-locale layout, adds Navbar + Footer.
-// ZH: 按语言的布局组件，增加导航和页脚。
+// 每语言 Layout
 export default async function LocaleLayout({
   children,
   params,
@@ -79,8 +76,11 @@ export default async function LocaleLayout({
     <div data-locale={lng} className="relative min-h-screen bg-white text-slate-900">
       <div className="relative z-10">
         <Navbar lng={lng} dict={dict} />
+
+        {/* 这两个组件已移至 Client Component 文件，避免 ssr:false 报错 */}
         <LazyWeChatServiceWidget dict={dict} />
         <LazyAIAssistantLauncher locale={lng} dict={dict} />
+
         <ClientErrorBoundary
           title="We hit a snag"
           description="The content did not load as expected. Please retry or contact support."
@@ -88,6 +88,7 @@ export default async function LocaleLayout({
         >
           <main className="pt-20 md:pt-24">{children}</main>
         </ClientErrorBoundary>
+
         <MonitoringBeacon />
         <Footer dict={dict} />
       </div>
