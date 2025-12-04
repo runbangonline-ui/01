@@ -7,6 +7,15 @@ echo "=============================================="
 
 ROOT=$(pwd)
 
+if ! command -v pnpm >/dev/null 2>&1; then
+  echo "➡ pnpm 未找到，正在安装..."
+  if command -v corepack >/dev/null 2>&1; then
+    corepack prepare pnpm@latest --activate
+  else
+    npm install -g pnpm
+  fi
+fi
+
 echo "➡ 安装依赖..."
 pnpm install --frozen-lockfile
 
