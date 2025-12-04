@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiGet } from "../../../../shared/api";
+import { apiGet } from "@rbjt/shared/api";
 
 type LogItem = {
   timestamp: string;

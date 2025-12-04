@@ -1,4 +1,4 @@
-import { apiGet } from "../../shared/api";
+import { apiGet } from "@rbjt/shared/api";
 
 type Ticket = {
   id: string;

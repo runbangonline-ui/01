@@ -19,8 +19,20 @@
     "incremental": true,
     "baseUrl": ".",
     "paths": {
-      "shared/*": [
-        "../shared/*"
+      "@rbjt/shared/*": [
+        "../../packages/shared/*"
+      ],
+      "@rbjt/ui/*": [
+        "../../packages/ui/*"
+      ],
+      "@rbjt/i18n/*": [
+        "../../packages/i18n/*"
+      ],
+      "@rbjt/utils/*": [
+        "../../packages/utils/*"
+      ],
+      "@/*": [
+        "./app/*"
       ]
     }
   },

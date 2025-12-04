@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { requireRole } from "../../shared/auth/requireRole";
-import { apiGet } from "../../shared/api";
-import { getDictionary } from "../../shared/i18n/i18n";
+import { requireRole } from "@rbjt/shared/auth/requireRole";
+import { apiGet } from "@rbjt/shared/api";
+import { getDictionary } from "@rbjt/shared/i18n/i18n";
 
 function AdminDashboard() {
   const t = getDictionary("en");
