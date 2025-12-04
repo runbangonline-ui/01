@@ -13,7 +13,7 @@ const PRODUCT_IMAGE_FALLBACK = "/product-placeholder.svg";
 export const dynamicParams = false;
 export const revalidate = 180;
 
-export const generateStaticParams = async () => {
+export async function generateStaticParams() {
   const products = await listProducts();
   const ids = products
     .map((product) => product.id)
@@ -21,8 +21,10 @@ export const generateStaticParams = async () => {
     .map((id) => String(id))
     .slice(0, 50);
 
-  return supportedLocales.flatMap((lng) => ids.map((id) => ({ lng, id })));
-};
+  const idList = ids.length > 0 ? ids : ["sample-product"];
+
+  return supportedLocales.flatMap((lng) => idList.map((id) => ({ lng, id })));
+}
 
 export default async function ProductDetailPage({
   params,
