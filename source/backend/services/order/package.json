@@ -1,15 +1,17 @@
 {
   "name": "rbjtglobal-order-service",
-  "version": "1.1.0",
-  "description": "RBJT Global order service",
+  "version": "1.0.0",
+  "type": "module",
   "main": "app.js",
   "scripts": {
+    "dev": "node app.js",
+    "build": "echo 'No build step for Node.js microservice'",
     "start": "node app.js"
   },
   "dependencies": {
+    "express": "^4.19.2",
     "cors": "^2.8.5",
-    "express": "^4.21.0",
-    "mysql2": "^3.11.0",
-    "jsonwebtoken": "^9.0.2"
+    "morgan": "^1.10.0",
+    "dotenv": "^16.4.1"
   }
 }
