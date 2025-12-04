@@ -1,8 +1,8 @@
-import { resolveLocale, type Locale } from "../../i18n/languages";
-import { CommerceAPI } from "../../lib/commerceClient";
-import { Section } from "../../components/ui/Section";
-import { Card } from "../../components/ui/Card";
-import { ButtonLink } from "../../components/ui/Button";
+import { resolveLocale, type Locale } from "@/i18n/languages";
+import { CommerceAPI } from "@/lib/commerceClient";
+import { Section } from "@/components/ui/Section";
+import { Card } from "@/components/ui/Card";
+import { ButtonLink } from "@/components/ui/Button";
 
 export default async function CommerceDemoPage({
   params,

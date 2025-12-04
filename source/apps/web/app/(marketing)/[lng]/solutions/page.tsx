@@ -1,5 +1,5 @@
-import { getDictionary } from "../../i18n/getDictionary";
-import { resolveLocale, type Locale } from "../../i18n/languages";
+import { getDictionary } from "@/i18n/getDictionary";
+import { resolveLocale, type Locale } from "@/i18n/languages";
 
 export default async function SolutionsPage({
   params,

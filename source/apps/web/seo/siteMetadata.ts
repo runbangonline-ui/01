@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { defaultLocale, supportedLocales } from "../i18n/languages";
+import { defaultLocale, supportedLocales } from "../app/i18n/languages";
 
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.rbjtglobal.com").replace(/\/$/, "");
 

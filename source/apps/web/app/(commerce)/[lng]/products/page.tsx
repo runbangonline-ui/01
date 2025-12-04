@@ -1,5 +1,5 @@
-import { getDictionary } from "../../i18n/getDictionary";
-import { resolveLocale, type Locale } from "../../i18n/languages";
+import { getDictionary } from "@/i18n/getDictionary";
+import { resolveLocale, type Locale } from "@/i18n/languages";
 import { FAKE_PRODUCTS } from "@/app/i18n/fake-products";
 
 // EN: Localized Products page placeholder.
