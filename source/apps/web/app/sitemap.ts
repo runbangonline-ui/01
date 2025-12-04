@@ -1,9 +1,9 @@
+// Updated by Codex – Static Export Compatibility Fix v1.0
 import type { MetadataRoute } from "next";
 import { buildAbsoluteUrl } from "../seo/siteMetadata";
 import { defaultLocale, supportedLocales } from "./i18n/languages";
 
 export const dynamic = "force-static";
-export const revalidate = 3600;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();

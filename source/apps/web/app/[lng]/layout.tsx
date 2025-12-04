@@ -1,3 +1,4 @@
+// Updated by Codex – Static Export Compatibility Fix v1.0
 import "../globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -18,6 +19,7 @@ import {
 
 // 禁止动态参数
 export const dynamicParams = false;
+export const dynamic = "force-static";
 
 // 静态构建多语言页面
 export function generateStaticParams() {

@@ -1,3 +1,4 @@
+// Updated by Codex – Static Export Compatibility Fix v1.0
 const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL || 'http://localhost:9000/bff';
 
 type FetchOptions = {
@@ -15,7 +16,6 @@ async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T>
     method: options.method || 'GET',
     headers,
     body: options.body ? JSON.stringify(options.body) : undefined,
-    cache: 'no-store'
   });
   if (!resp.ok) {
     const text = await resp.text();
