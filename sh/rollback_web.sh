@@ -1,33 +1,41 @@
 #!/bin/bash
 # ============================================================
-# RBJT Global — rollback_web.sh (自动回滚 v6.0)
+# RBJT Global — rollback_web.sh
+# 回滚到上一个成功的蓝绿环境
 # ============================================================
 
-set -e
+set -euo pipefail
 
-MONITOR_DIR="/srv/srv/monitor"
-ACTIVE_FILE="$MONITOR_DIR/active_env.json"
+BLUE="/srv/prod-blue"
+GREEN="/srv/prod-green"
+PROD="/srv/prod"
 
-if [[ ! -f "$ACTIVE_FILE" ]]; then
-    echo "❌ active_env.json 不存在，无法执行回滚。"
-    exit 1
+echo "==============================================="
+echo "    RBJT Global — Web Rollback"
+echo "==============================================="
+
+if [[ ! -L "$PROD" ]]; then
+  echo "❌ /srv/prod 不是软连接，无法回滚"
+  exit 1
 fi
 
-CURRENT=$(jq -r '.active' "$ACTIVE_FILE")
+CURRENT=$(readlink -f "$PROD")
 
-if [[ "$CURRENT" == "blue" ]]; then
-    TARGET="green"
+echo "当前环境：$CURRENT"
+echo
+
+if [[ "$CURRENT" == "$BLUE" ]]; then
+  echo "➡ 回滚到 GREEN"
+  ln -sfn "$GREEN" "$PROD"
 else
-    TARGET="blue"
+  echo "➡ 回滚到 BLUE"
+  ln -sfn "$BLUE" "$PROD"
 fi
 
+echo "➡ 重新加载 Nginx ..."
+nginx -t
+systemctl reload nginx
+
 echo "==============================================="
-echo "   RBJT Global — 回滚到 $TARGET 环境"
-echo "==============================================="
-
-bash /srv/srv/sh/switch.sh "$TARGET"
-
-echo "{\"active\":\"$TARGET\"}" > "$ACTIVE_FILE"
-
-echo "✔ 回滚完成，新激活环境：$TARGET"
+echo "🎉 回滚完成！当前环境：$(readlink -f /srv/prod)"
 echo "==============================================="
