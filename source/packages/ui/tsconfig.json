@@ -1,7 +1,10 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "declaration": true
+    "outDir": "dist",
+    "declaration": true,
+    "emitDeclarationOnly": false,
+    "jsx": "react-jsx"
   },
-  "include": ["."]
+  "include": ["*.ts", "*.tsx"]
 }
