@@ -1,8 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { getDictionary } from "../i18n/i18n";
-import { getInitialLocale } from "../i18n/useI18n";
+import { useI18n } from "@rbjt/shared/i18n/useI18n";
 
 interface Props {
   title?: string;
@@ -15,8 +14,8 @@ const roles = [
   { label: "超级管理员 (root)", value: "root" },
 ];
 
-export default function LoginForm({ title, redirectTo = "/" }: Props) {
-  const t = getDictionary(getInitialLocale());
+export function LoginForm({ title, redirectTo = "/" }: Props) {
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("admin");
@@ -33,11 +32,11 @@ export default function LoginForm({ title, redirectTo = "/" }: Props) {
 
   return (
     <div className="panel panel--centered">
-      <div className="panel__title">{title ?? t.login_title}</div>
-      <p className="text-muted">{t.login_subtitle}</p>
+      <div className="panel__title">{title ?? t("login_title")}</div>
+      <p className="text-muted">{t("login_subtitle")}</p>
       <form className="form" onSubmit={handleSubmit}>
         <label className="form__field">
-          <span>{t.email}</span>
+          <span>{t("email")}</span>
           <input
             type="email"
             placeholder="you@example.com"
@@ -48,7 +47,7 @@ export default function LoginForm({ title, redirectTo = "/" }: Props) {
         </label>
 
         <label className="form__field">
-          <span>{t.password}</span>
+          <span>{t("password")}</span>
           <input
             type="password"
             placeholder="••••••••"
@@ -59,7 +58,7 @@ export default function LoginForm({ title, redirectTo = "/" }: Props) {
         </label>
 
         <label className="form__field">
-          <span>{t.role}</span>
+          <span>{t("role")}</span>
           <select value={role} onChange={(e) => setRole(e.target.value)}>
             {roles.map((r) => (
               <option key={r.value} value={r.value}>
@@ -70,9 +69,11 @@ export default function LoginForm({ title, redirectTo = "/" }: Props) {
         </label>
 
         <button className="button" type="submit" disabled={submitting}>
-          {submitting ? t.signing_in : t.sign_in}
+          {submitting ? t("signing_in") : t("sign_in")}
         </button>
       </form>
     </div>
   );
 }
+
+export default LoginForm;

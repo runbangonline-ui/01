@@ -1,6 +1,6 @@
 "use client";
 
-import { requireRole } from "../../../shared/auth/requireRole";
+import { requireRole } from "@rbjt/shared/auth/requireRole";
 
 function RootDashboardPage() {
   return (

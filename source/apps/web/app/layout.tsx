@@ -1,6 +1,6 @@
 import "../globals.css";
 import type { Metadata } from "next";
-import { AppLayout, type NavItem } from "../../shared/ui/AppLayout";
+import { AppLayout, type NavItem } from "@rbjt/ui";
 import { baseMetadata } from "./seo/siteMetadata";
 
 const nav: NavItem[] = [

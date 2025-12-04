@@ -1,3 +1,3 @@
-import LoginLayout from "../../../shared/ui/LoginLayout";
+import { LoginLayout } from "@rbjt/ui"
 
-export default LoginLayout;
+export default LoginLayout
