@@ -11,37 +11,41 @@ jobs:
 
     steps:
       # ------------------------------------------------------
-      # 1. 拉取 GitHub 仓库代码
+      # 1. 拉取仓库
       # ------------------------------------------------------
       - name: Checkout Repository
         uses: actions/checkout@v4
 
       # ------------------------------------------------------
-      # 2. 安装 Node / pnpm（方案 A 核心）
+      # 2. 安装 Node（含缓存）
       # ------------------------------------------------------
-      - name: Install Node
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 18
-          cache: "pnpm"
+          cache: 'pnpm'
 
+      # ------------------------------------------------------
+      # 3. 正确安装 pnpm（关键步骤）
+      #   此 Action 会自动将 pnpm 添加到 PATH
+      # ------------------------------------------------------
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
+          run_install: false
 
       # ------------------------------------------------------
-      # 3. 构建工厂：执行 build/build-server.sh
-      #   → 生成静态前端构建产物
-      #   → 生成 artifacts.json（蓝绿部署用）
+      # 4. 安装依赖 + 构建前端
       # ------------------------------------------------------
       - name: Build Artifacts
-        run: bash build/build-server.sh
+        run: |
+          pnpm -v
+          node -v
+          bash build/build-server.sh
 
       # ------------------------------------------------------
-      # 4. 上传构建产物到 VPS
-      #   上传目录：build/artifacts/*
-      #   VPS 目录：/srv/upload
+      # 5. 上传产物到 VPS
       # ------------------------------------------------------
       - name: Upload to VPS
         uses: appleboy/scp-action@master
@@ -53,9 +57,7 @@ jobs:
           target: "/srv/upload"
 
       # ------------------------------------------------------
-      # 5. 在 VPS 启动蓝绿部署流程
-      #   执行 01.sh → 构建 blue/green 环境
-      #   执行 switch.sh → 切换线上环境（prod）
+      # 6. 在 VPS 执行蓝绿部署
       # ------------------------------------------------------
       - name: Run Deploy Script
         uses: appleboy/ssh-action@master
