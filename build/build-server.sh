@@ -1,44 +1,29 @@
 #!/bin/bash
-# ============================================================
-# RBJT Global – Build Server Script (v1.1)
-# 兼容 GitHub Actions / 本地构建机
-# 自动安装 pnpm + 自动导入 PATH
-# ============================================================
-
 set -euo pipefail
 
 echo "=============================================="
-echo " RBJT Global – Build Server Script (v1.1)"
+echo " RBJT Global – Build Server Script (v2.0)"
+echo " 模板层打包（CI 不构建前端）"
 echo "=============================================="
 
-# ------------------------------------------------------------
-# 1. 安装 pnpm（如果未安装）
-# ------------------------------------------------------------
-if ! command -v pnpm >/dev/null 2>&1; then
-  echo "➡ pnpm 未找到，正在安装..."
+BUILD_DIR="build/artifacts"
 
-  # 使用官方安装方法
-  curl -fsSL https://get.pnpm.io/install.sh | sh -
+# 清理旧构建
+rm -rf "$BUILD_DIR"
+mkdir -p "$BUILD_DIR"
 
-  # 立即加载 pnpm 到当前 shell
-  export PNPM_HOME="$HOME/.local/share/pnpm"
-  export PATH="$PNPM_HOME:$PATH"
+echo "➡ 复制模板目录到 artifacts..."
 
-  echo "➡ pnpm 已安装：$(pnpm -v)"
-fi
+# 必须存在的目录
+rsync -av source "$BUILD_DIR"/
+rsync -av nginx "$BUILD_DIR"/
+rsync -av prod-blue "$BUILD_DIR"/
+rsync -av prod-green "$BUILD_DIR"/
+rsync -av env "$BUILD_DIR"/
+rsync -av sh "$BUILD_DIR"/
 
-# ------------------------------------------------------------
-# 2. 安装依赖
-# ------------------------------------------------------------
-echo "➡ 安装依赖..."
-pnpm install --no-frozen-lockfile
-
-# ------------------------------------------------------------
-# 3. 执行构建
-# ------------------------------------------------------------
-echo "➡ 运行构建..."
-pnpm build
+echo "➡ 模板复制完成（CI 未构建前端，由 VPS 构建 Blue-Green）"
 
 echo "=============================================="
-echo " 🎉 构建完成（build-server.sh v1.1）"
+echo " Build server script finished."
 echo "=============================================="
