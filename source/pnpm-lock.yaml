@@ -112,7 +112,7 @@ importers:
         specifier: ^3.4.18
         version: 3.4.18
 
-  backend/bff:
+  services/bff:
     dependencies:
       cors:
         specifier: ^2.8.5
@@ -127,7 +127,7 @@ importers:
         specifier: ^1.10.0
         version: 1.10.1
 
-  backend/gateway:
+  services/gateway:
     dependencies:
       cors:
         specifier: ^2.8.5
@@ -142,7 +142,7 @@ importers:
         specifier: ^1.10.0
         version: 1.10.1
 
-  backend/services/order:
+  services/core/order:
     dependencies:
       cors:
         specifier: ^2.8.5
@@ -157,7 +157,7 @@ importers:
         specifier: ^1.10.0
         version: 1.10.1
 
-  backend/services/payment:
+  services/core/payment:
     dependencies:
       cors:
         specifier: ^2.8.5
@@ -172,7 +172,7 @@ importers:
         specifier: ^1.10.0
         version: 1.10.1
 
-  backend/services/product:
+  services/core/product:
     dependencies:
       cors:
         specifier: ^2.8.5
@@ -187,7 +187,7 @@ importers:
         specifier: ^1.10.0
         version: 1.10.1
 
-  backend/services/shipping:
+  services/core/shipping:
     dependencies:
       cors:
         specifier: ^2.8.5
@@ -202,7 +202,7 @@ importers:
         specifier: ^1.10.0
         version: 1.10.1
 
-  backend/services/user:
+  services/core/user:
     dependencies:
       cors:
         specifier: ^2.8.5
