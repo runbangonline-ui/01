@@ -17,14 +17,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 18
-          # ❗ 不启用任何缓存（避免锁文件检查）
-          cache: ''
+          cache: pnpm
+          cache-dependency-path: source/pnpm-lock.yaml
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
           run_install: false
+
+      - name: Install dependencies
+        working-directory: source
+        run: pnpm install --frozen-lockfile
 
       - name: Verify pnpm
         run: |
@@ -40,7 +44,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: root
           key: ${{ secrets.VPS_KEY }}
-          source: "build/artifacts/*"
+          source: "build/artifacts/**"
           target: "/srv/upload"
 
       - name: Run Deploy Script
