@@ -1,13 +1,8 @@
 {
-  "$schema": "https://turbo.build/schema.json",
-  "tasks": {
+  "pipeline": {
     "build": {
-      "outputs": [
-        ".next/**",
-        "dist/**"
-      ]
-    },
-    "dev": {},
-    "lint": {}
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "dist/**"]
+    }
   }
 }
