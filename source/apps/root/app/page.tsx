@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { requireRole } from "../../shared/auth/requireRole";
+import { requireRole } from "@rbjt/shared/auth/requireRole";
 
 function RootDashboard() {
   const [msg, setMsg] = useState("");

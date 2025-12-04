@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { apiPost } from "../../shared/api";
+import { apiPost } from "@rbjt/shared/api";
 
 type Action =
   | "switch_blue"
