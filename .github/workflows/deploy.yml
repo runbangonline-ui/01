@@ -14,29 +14,29 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 第二步：安装 pnpm（必须在 Node 前）
+      # 第二步：安装 pnpm
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
 
-      # 第三步：安装 Node（⚠不带 cache，这样最干净）
+      # 第三步：安装 Node（生产构建用 Node 18）
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 18
 
-      # 第四步：确认版本
+      # 第四步：确认构建工具版本
       - name: Verify Versions
         run: |
           node -v
           pnpm -v
 
-      # 第五步：构建
+      # 第五步：构建服务器产物（你已有的脚本）
       - name: Build Artifacts
         run: bash build/build-server.sh
 
-      # 第六步：上传产物到 VPS
+      # 第六步：上传构建产物到 VPS
       - name: Upload to VPS
         uses: appleboy/scp-action@master
         with:
@@ -46,7 +46,7 @@ jobs:
           source: "build/artifacts/*"
           target: "/srv/upload"
 
-      # 第七步：执行蓝绿部署脚本
+      # 第七步：执行蓝绿部署（新版路径 & v12 一键切换）
       - name: Run Deploy Script
         uses: appleboy/ssh-action@master
         with:
@@ -54,5 +54,4 @@ jobs:
           username: root
           key: ${{ secrets.VPS_KEY }}
           script: |
-            bash /srv/srv/sh/01.sh
-            bash /srv/srv/sh/switch.sh
+            bash /srv/srv/deploy/prod-template/scripts/01.sh
