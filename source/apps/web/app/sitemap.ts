@@ -14,14 +14,47 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changefreq: "weekly",
       priority: 1,
     },
+    {
+      url: buildAbsoluteUrl("/login"),
+      lastModified,
+      changefreq: "weekly",
+      priority: 0.6,
+    },
+    {
+      url: buildAbsoluteUrl("/sso/callback"),
+      lastModified,
+      changefreq: "weekly",
+      priority: 0.4,
+    },
+  ];
+
+  const routeGroups: { paths: string[]; priority: number }[] = [
+    {
+      paths: ["", "/about", "/contact", "/solutions", "/community", "/docs", "/support"],
+      priority: 0.9,
+    },
+    {
+      paths: ["/products", "/pricing", "/commerce-demo"],
+      priority: 0.8,
+    },
+    {
+      paths: ["/account"],
+      priority: 0.6,
+    },
   ];
 
   supportedLocales.forEach((lng) => {
-    entries.push({
-      url: buildAbsoluteUrl(`/${lng}`),
-      lastModified,
-      changefreq: "weekly",
-      priority: lng === defaultLocale ? 1 : 0.8,
+    routeGroups.forEach(({ paths, priority }) => {
+      paths.forEach((path) => {
+        const urlPath = path ? `/${lng}${path}` : `/${lng}`;
+
+        entries.push({
+          url: buildAbsoluteUrl(urlPath),
+          lastModified,
+          changefreq: "weekly",
+          priority: path === "" && lng === defaultLocale ? 1 : priority,
+        });
+      });
     });
   });
 
