@@ -9,6 +9,13 @@ const nextConfig = {
   images: { unoptimized: true },
   typescript: { ignoreBuildErrors: true },
 
+  // ✅ 修复跳转白屏问题 — 添加 i18n 配置
+  i18n: {
+    locales: ["en", "zh"],
+    defaultLocale: "en",
+    localeDetection: false, // ← 关键：关闭浏览器语言探测，彻底去掉“Redirecting...”页面
+  },
+
   experimental: { externalDir: true },
 
   webpack: (config) => {
@@ -26,6 +33,7 @@ const nextConfig = {
       "@shared": path.join(root, "packages/shared"),
       "@ui": path.join(root, "packages/ui"),
       "@utils": path.join(root, "packages/utils"),
+
       "@": path.join(appRoot, "app"),
       "@/app": path.join(appRoot, "app"),
       "@/components": path.join(appRoot, "app/components"),
