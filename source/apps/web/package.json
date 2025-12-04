@@ -3,16 +3,17 @@
   "version": "4.0.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start --webpack",
+    "export": "next export -o out",
+    "build:static": "next build --webpack && next export -o out"
   },
   "dependencies": {
-    "@rbjt/shared": "*",
     "next": "^16.0.7",
     "react": "^19.2.1",
-    "react-dom": "^19.2.1"
+    "react-dom": "^19.2.1",
+    "@rbjt/shared": "workspace:*"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.18",

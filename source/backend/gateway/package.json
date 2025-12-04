@@ -4,9 +4,8 @@
   "type": "module",
   "main": "app.js",
   "scripts": {
-    "dev": "node app.js",
-    "build": "echo 'No build step for Node.js microservice'",
-    "start": "node app.js"
+    "start": "node app.js",
+    "dev": "nodemon app.js"
   },
   "dependencies": {
     "express": "^4.19.2",
