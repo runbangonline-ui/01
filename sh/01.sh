@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# RBJT Global — 01.sh v9 (模板层 → 构建层 Blue-Green 部署)
+# RBJT Global — 01.sh v9.1 (模板层 → 构建层 Blue-Green 部署)
 # 模板层：/srv/srv （GitHub 同步目录，不构建）
 # 构建层：/srv     （构建 + 运行层）
 # ============================================================
@@ -8,7 +8,7 @@
 set -euo pipefail
 
 echo "==============================================="
-echo "   RBJT Global — Blue-Green Deploy (01.sh v9)"
+echo "   RBJT Global — Blue-Green Deploy (01.sh v9.1)"
 echo "==============================================="
 
 # ------------------------------------------------------------
@@ -19,19 +19,17 @@ detect_template_root() {
   script_dir=$(cd "$(dirname "$0")" && pwd)
   repo_root=$(cd "$script_dir/.." && pwd)
 
-  # GitHub 仓库结构
   if [ -d "$repo_root/source" ] && [ -d "$repo_root/nginx" ]; then
     echo "$repo_root"
     return
   fi
 
-  # VPS 同步结构
   if [ -d "/srv/srv/source" ] && [ -d "/srv/srv/nginx" ]; then
     echo "/srv/srv"
     return
   fi
 
-  echo "❌ 无法定位模板根目录，必须包含 source 与 nginx" >&2
+  echo "❌ 无法定位模板根目录，必须包含 source/ 与 nginx/" >&2
   exit 1
 }
 
@@ -47,13 +45,12 @@ RUNTIME_BLUE="$RUNTIME_ROOT/prod-blue"
 RUNTIME_GREEN="$RUNTIME_ROOT/prod-green"
 PROD_LINK="$RUNTIME_ROOT/prod"
 
-# 模板路径（/srv/srv）
 SOURCE_TEMPLATE="$TEMPLATE_ROOT/source"
 BLUE_TEMPLATE="$TEMPLATE_ROOT/prod-blue"
 GREEN_TEMPLATE="$TEMPLATE_ROOT/prod-green"
 
 # ------------------------------------------------------------
-# 3. 选择目标环境
+# 3. 自动选择 Blue 或 Green 环境
 # ------------------------------------------------------------
 CURRENT=""
 
@@ -71,13 +68,13 @@ TARGET_TEMPLATE="$TEMPLATE_ROOT/prod-$TARGET"
 TARGET_RUNTIME="$RUNTIME_ROOT/prod-$TARGET"
 
 echo "➡ 当前环境：${CURRENT:-<无>}"
-echo "➡ 目标环境：$TARGET"
+echo "➡ 本次构建目标：$TARGET"
 echo
 
 # ------------------------------------------------------------
 # 4. 清理并复制模板 → 运行层
 # ------------------------------------------------------------
-echo "➡ 重建运行环境：$TARGET_RUNTIME"
+echo "➡ 重建运行环境目录：$TARGET_RUNTIME"
 rm -rf "$TARGET_RUNTIME"
 mkdir -p "$TARGET_RUNTIME"
 
@@ -104,7 +101,7 @@ echo "➡ 开始构建前端（Next.js）..."
 cd "$WEB_DIR"
 
 if command -v pnpm >/dev/null 2>&1; then
-  echo "➡ 检测到 pnpm，使用 --no-frozen-lockfile 安装依赖 ..."
+  echo "➡ 使用 pnpm install --no-frozen-lockfile ..."
   pnpm install --no-frozen-lockfile
   pnpm build
   pnpm export
@@ -114,7 +111,6 @@ else
   npm run build
   npm run export
 fi
-
 
 OUT_DIR="$WEB_DIR/out"
 
@@ -157,11 +153,11 @@ echo "➡ 更新 /srv/prod → $TARGET_RUNTIME"
 rm -f "$PROD_LINK"
 ln -s "$TARGET_RUNTIME" "$PROD_LINK"
 
-echo "✔ /srv/prod 已切换"
+echo "✔ /srv/prod 已切换到 $TARGET_ENV"
 echo
 
 # ------------------------------------------------------------
-# 9. 重新加载 Nginx Upstream
+# 9. 更新 Nginx upstream-active.conf
 # ------------------------------------------------------------
 ACTIVE_UPSTREAM="$TEMPLATE_ROOT/nginx/upstream-active.conf"
 TARGET_UPSTREAM="$TEMPLATE_ROOT/nginx/upstream-$TARGET.conf"
