@@ -10,12 +10,39 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # ------------------------------------------------------
+      # 1. 拉取 GitHub 仓库代码
+      # ------------------------------------------------------
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # ------------------------------------------------------
+      # 2. 安装 Node / pnpm（方案 A 核心）
+      # ------------------------------------------------------
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: "pnpm"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      # ------------------------------------------------------
+      # 3. 构建工厂：执行 build/build-server.sh
+      #   → 生成静态前端构建产物
+      #   → 生成 artifacts.json（蓝绿部署用）
+      # ------------------------------------------------------
       - name: Build Artifacts
         run: bash build/build-server.sh
 
+      # ------------------------------------------------------
+      # 4. 上传构建产物到 VPS
+      #   上传目录：build/artifacts/*
+      #   VPS 目录：/srv/upload
+      # ------------------------------------------------------
       - name: Upload to VPS
         uses: appleboy/scp-action@master
         with:
@@ -25,6 +52,11 @@ jobs:
           source: "build/artifacts/*"
           target: "/srv/upload"
 
+      # ------------------------------------------------------
+      # 5. 在 VPS 启动蓝绿部署流程
+      #   执行 01.sh → 构建 blue/green 环境
+      #   执行 switch.sh → 切换线上环境（prod）
+      # ------------------------------------------------------
       - name: Run Deploy Script
         uses: appleboy/ssh-action@master
         with:
