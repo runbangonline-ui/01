@@ -1,5 +1,5 @@
-import { apiGet } from "../../shared/api";
-import { getDictionary } from "../../shared/i18n/i18n";
+import { apiGet } from "@api";
+import { getDictionary } from "@i18n/i18n";
 import { buildAbsoluteUrl } from "./seo/siteMetadata";
 
 export const revalidate = 300;
