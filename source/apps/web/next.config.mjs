@@ -8,14 +8,6 @@ const nextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   typescript: { ignoreBuildErrors: true },
-
-  // ✅ 修复跳转白屏问题 — 添加 i18n 配置
-  i18n: {
-    locales: ["en", "zh"],
-    defaultLocale: "en",
-    localeDetection: false, // ← 关键：关闭浏览器语言探测，彻底去掉“Redirecting...”页面
-  },
-
   experimental: { externalDir: true },
 
   webpack: (config) => {
