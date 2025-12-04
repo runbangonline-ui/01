@@ -1,45 +1,44 @@
-#!/usr/bin/env bash
-set -e
+#!/bin/bash
+# ============================================================
+# RBJT Global – Build Server Script (v1.1)
+# 兼容 GitHub Actions / 本地构建机
+# 自动安装 pnpm + 自动导入 PATH
+# ============================================================
+
+set -euo pipefail
 
 echo "=============================================="
-echo " RBJT Global – Build Server Script (v1.0)"
+echo " RBJT Global – Build Server Script (v1.1)"
 echo "=============================================="
 
-ROOT=$(pwd)
-
+# ------------------------------------------------------------
+# 1. 安装 pnpm（如果未安装）
+# ------------------------------------------------------------
 if ! command -v pnpm >/dev/null 2>&1; then
   echo "➡ pnpm 未找到，正在安装..."
-  if command -v corepack >/dev/null 2>&1; then
-    corepack prepare pnpm@latest --activate
-  else
-    npm install -g pnpm
-  fi
+
+  # 使用官方安装方法
+  curl -fsSL https://get.pnpm.io/install.sh | sh -
+
+  # 立即加载 pnpm 到当前 shell
+  export PNPM_HOME="$HOME/.local/share/pnpm"
+  export PATH="$PNPM_HOME:$PATH"
+
+  echo "➡ pnpm 已安装：$(pnpm -v)"
 fi
 
+# ------------------------------------------------------------
+# 2. 安装依赖
+# ------------------------------------------------------------
 echo "➡ 安装依赖..."
-pnpm install --frozen-lockfile
+pnpm install --no-frozen-lockfile
 
-echo "➡ 构建所有 workspace..."
-pnpm -r build
-
-echo "➡ 打包 Web 前端 Next.js 静态文件..."
-cd source/apps/web
+# ------------------------------------------------------------
+# 3. 执行构建
+# ------------------------------------------------------------
+echo "➡ 运行构建..."
 pnpm build
-cd $ROOT
 
-echo "➡ 复制构建产物到 build/artifacts..."
-rm -rf build/artifacts
-mkdir -p build/artifacts/web
-
-cp -r source/apps/web/out/* build/artifacts/web/
-
-echo "➡ 生成 artifacts.json..."
-cat <<EOF > build/artifacts/artifacts.json
-{
-  "version": "$(date +%Y%m%d%H%M%S)",
-  "buildTime": "$(date)",
-  "web": "out/"
-}
-EOF
-
-echo "✔ 构建完成，可上传至 VPS"
+echo "=============================================="
+echo " 🎉 构建完成（build-server.sh v1.1）"
+echo "=============================================="
