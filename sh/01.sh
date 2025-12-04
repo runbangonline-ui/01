@@ -6,11 +6,29 @@ echo "==========================================="
 echo "   RBJT Global — 一键上线（Blue-Green）"
 echo "==========================================="
 
-# 源头目录：/srv/srv
-BASE_DIR=$(cd "$(dirname "$0")/.." && pwd)
-SRC="$BASE_DIR"
+# 模板根目录（GitHub 结构 -> VPS:/srv/srv/*）
+detect_template_root() {
+  local script_dir repo_root
+  script_dir=$(cd "$(dirname "$0")" && pwd)
+  repo_root=$(cd "$script_dir/.." && pwd)
 
-# 运行层目录：/srv
+  if [ -d "$repo_root/source" ] && [ -d "$repo_root/nginx" ]; then
+    echo "$repo_root"
+    return
+  fi
+
+  if [ -d "/srv/srv/source" ] && [ -d "/srv/srv/nginx" ]; then
+    echo "/srv/srv"
+    return
+  fi
+
+  echo "❌ 无法定位模板根目录（需要包含 source 与 nginx）" >&2
+  exit 1
+}
+
+SRC=$(detect_template_root)
+
+# 运行层目录：/srv（构建命令在 VPS /srv 下执行）
 RUNTIME_ROOT="/srv"
 PROD_BLUE="$RUNTIME_ROOT/prod-blue"
 PROD_GREEN="$RUNTIME_ROOT/prod-green"
@@ -21,19 +39,17 @@ NGX_SYS="/etc/nginx"
 NGX_CONF_D="$NGX_SYS/conf.d"
 NGX_SNIPPETS="$NGX_SYS/snippets"
 
-# 源代码：外置代码目录（你现在实际用的）
+# 模板目录（GitHub 结构）
 WEB_APP_DIR="$SRC/source/apps/web"
 BUILD_OUTPUT_DIR="$WEB_APP_DIR/out"
-
-# env 模板源（Git 仓库里的 env）
 ENV_TEMPLATE_DIR="$SRC/env"
-
-# Nginx 根目录（已用软连指向 /srv/srv/nginx）
+PROD_BLUE_TEMPLATE="$SRC/prod-blue"
+PROD_GREEN_TEMPLATE="$SRC/prod-green"
 NGX_SRC_DIR="$SRC/nginx"
 
 HEALTH_URL="https://rbjtglobal.com"
 
-echo "➡ 源码目录: $SRC"
+echo "➡ 模板根目录 (GitHub 结构): $SRC"
 echo "➡ Web 应用目录: $WEB_APP_DIR"
 echo "➡ Nginx 源目录: $NGX_SRC_DIR"
 echo
@@ -43,20 +59,39 @@ echo "➡ 准备 /srv 下的运行目录结构 ..."
 mkdir -p "$PROD_BLUE/release/web" "$PROD_GREEN/release/web"
 mkdir -p "$PROD_BLUE/env" "$PROD_GREEN/env"
 mkdir -p "$PROD_BLUE/current" "$PROD_GREEN/current"
+mkdir -p "$PROD_BLUE/conf" "$PROD_GREEN/conf"
+mkdir -p "$PROD_BLUE/compose" "$PROD_GREEN/compose"
 mkdir -p "$RUNTIME_ROOT/sh"
 
-# 兼容历史脚本：/srv/env 指向 /srv/srv/env
-if [ ! -L "$RUNTIME_ROOT/env" ]; then
-  echo "➡ 创建软链接：/srv/env -> $ENV_TEMPLATE_DIR"
-  rm -rf "$RUNTIME_ROOT/env" || true
-  ln -s "$ENV_TEMPLATE_DIR" "$RUNTIME_ROOT/env"
-fi
+sync_template_dir() {
+  local template_dir="$1"
+  local runtime_dir="$2"
+  local label="$3"
+
+  if [ -d "$template_dir" ]; then
+    echo "➡ 同步 $label ($template_dir -> $runtime_dir) ..."
+    mkdir -p "$runtime_dir"
+    rsync -av --delete "$template_dir"/ "$runtime_dir"/
+  else
+    echo "⚠ 跳过 $label：未找到模板目录 $template_dir"
+  fi
+}
+
+# env 模板优先使用根目录 env
+sync_template_dir "$ENV_TEMPLATE_DIR" "$PROD_BLUE/env" "prod-blue env"
+sync_template_dir "$ENV_TEMPLATE_DIR" "$PROD_GREEN/env" "prod-green env"
+
+# prod-blue / prod-green 模板（compose & conf 等）
+sync_template_dir "$PROD_BLUE_TEMPLATE/compose" "$PROD_BLUE/compose" "prod-blue compose"
+sync_template_dir "$PROD_BLUE_TEMPLATE/conf" "$PROD_BLUE/conf" "prod-blue conf"
+sync_template_dir "$PROD_GREEN_TEMPLATE/compose" "$PROD_GREEN/compose" "prod-green compose"
+sync_template_dir "$PROD_GREEN_TEMPLATE/conf" "$PROD_GREEN/conf" "prod-green conf"
 
 echo "✔ 运行目录结构就绪"
 echo
 
-# 1) 构建前端静态文件（使用 /srv/srv/source/apps/web）
-echo "➡ 使用外置源码构建前端（Next.js 静态导出）..."
+# 1) 构建前端静态文件（使用模板仓库 source/apps/web）
+echo "➡ 使用模板源码构建前端（Next.js 静态导出）..."
 if [ ! -d "$WEB_APP_DIR" ]; then
   echo "❌ 找不到前端应用目录：$WEB_APP_DIR"
   exit 1
@@ -82,18 +117,7 @@ fi
 echo "✔ 前端静态构建完成，输出目录：$BUILD_OUTPUT_DIR"
 echo
 
-# 2) 同步 env 到 prod-blue & prod-green
-if [ -d "$ENV_TEMPLATE_DIR" ]; then
-  echo "➡ 同步 env 模板到 prod-blue & prod-green ..."
-  rsync -av --delete "$ENV_TEMPLATE_DIR"/ "$PROD_BLUE/env"/
-  rsync -av --delete "$ENV_TEMPLATE_DIR"/ "$PROD_GREEN/env"/
-  echo "✔ env 已同步"
-else
-  echo "⚠ 未找到 env 模板目录：$ENV_TEMPLATE_DIR，跳过 env 同步"
-fi
-echo
-
-# 3) 选择本次要发布的目标环境（蓝/绿互切）
+# 2) 选择本次要发布的目标环境（蓝/绿互切）
 CURRENT_TARGET=""
 if [ -L "$PROD_LINK" ]; then
   CURRENT_TARGET="$(readlink -f "$PROD_LINK")"
@@ -119,14 +143,14 @@ echo "➡ 本次将发布到环境：$TARGET_ENV_NAME ($TARGET_ENV_DIR)"
 mkdir -p "$TARGET_ENV_DIR/release" "$TARGET_CURRENT_DIR"
 echo
 
-# 4) 将 release/web 软链接指向统一的构建产物
+# 3) 将 release/web 软链接指向统一的构建产物
 echo "➡ 更新蓝绿环境静态产物软链接 ..."
 ln -sfn "$BUILD_OUTPUT_DIR" "$PROD_BLUE/release/web"
 ln -sfn "$BUILD_OUTPUT_DIR" "$PROD_GREEN/release/web"
 echo "✔ release/web 已指向：$BUILD_OUTPUT_DIR"
 echo
 
-# 5) 写入版本号（蓝 & 绿 都写同一版本号，方便回溯）
+# 4) 写入版本号（蓝 & 绿 都写同一版本号，方便回溯）
 VERSION=$(date +"%Y%m%d-%H%M%S")
 echo "➡ 写入版本号：$VERSION"
 echo "{\"version\":\"$VERSION\"}" > "$PROD_BLUE/current/version.json"
@@ -134,7 +158,7 @@ echo "{\"version\":\"$VERSION\"}" > "$PROD_GREEN/current/version.json"
 echo "✔ 版本号已写入：$VERSION"
 echo
 
-# 6) 覆盖系统 Nginx 配置（从 /srv/srv/nginx → /etc/nginx）
+# 5) 覆盖系统 Nginx 配置（从模板 nginx/ → /etc/nginx）
 echo "➡ 覆盖系统 nginx 配置 ..."
 if [ ! -d "$NGX_SRC_DIR" ]; then
   echo "❌ 未找到 nginx 配置源目录：$NGX_SRC_DIR"
@@ -166,20 +190,20 @@ fi
 echo "✔ Nginx 文件已同步到 /etc/nginx"
 echo
 
-# 7) 切换 /srv/prod → 目标环境（蓝/绿）
+# 6) 切换 /srv/prod → 目标环境（蓝/绿）
 echo "➡ 切换 /srv/prod -> $TARGET_ENV_DIR"
 ln -sfn "$TARGET_ENV_DIR" "$PROD_LINK"
 ls -lah "$PROD_LINK"
 echo
 
-# 8) 测试并重启 Nginx
+# 7) 测试并重启 Nginx
 echo "➡ 测试 nginx 配置 ..."
 nginx -t
 
 echo "➡ 重启 nginx ..."
 systemctl restart nginx
 
-# 9) 简单健康检查
+# 8) 简单健康检查
 echo "➡ 健康检查：$HEALTH_URL"
 HTTP_CODE=$(curl -k -o /dev/null -s -w "%{http_code}" "$HEALTH_URL" || true)
 

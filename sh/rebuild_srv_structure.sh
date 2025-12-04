@@ -1,11 +1,31 @@
 #!/usr/bin/env bash
 set -e
 
+detect_template_root() {
+  local script_dir repo_root
+  script_dir=$(cd "$(dirname "$0")" && pwd)
+  repo_root=$(cd "$script_dir/.." && pwd)
+
+  if [ -d "$repo_root/source" ] && [ -d "$repo_root/nginx" ]; then
+    echo "$repo_root"
+    return
+  fi
+
+  if [ -d "/srv/srv/source" ] && [ -d "/srv/srv/nginx" ]; then
+    echo "/srv/srv"
+    return
+  fi
+
+  echo "❌ 无法定位模板根目录（需要包含 source 与 nginx）" >&2
+  exit 1
+}
+
 echo "==============================================="
 echo " RBJT Global • Rebuild /srv Directory Structure "
 echo "==============================================="
 
-WEB_APP="/srv/srv/source/apps/web"
+TEMPLATE_ROOT=$(detect_template_root)
+WEB_APP="$TEMPLATE_ROOT/source/apps/web"
 WEB_OUT="$WEB_APP/out"
 
 # 1) 备份现有 /srv

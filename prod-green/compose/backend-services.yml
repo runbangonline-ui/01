@@ -1,0 +1,210 @@
+version: "3.9"
+
+services:
+  # ==========================
+  # API Gateway （入口网关）
+  # ==========================
+  gateway:
+    image: rbjt-gateway:latest
+    container_name: gateway
+    restart: always
+    ports:
+      - "8080:8080"           # Gateway 对外统一出口
+    env_file:
+      - ../env/${ENV_NAME:-prod-green}.env   # 生产环境变量文件
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+      - payment-service
+      - shipping-service
+      - notification-service
+      - search-service
+      - redis
+      - mysql
+    networks:
+      - rbjt-net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # ==========================
+  # BFF 层
+  # ==========================
+  web-bff:
+    image: rbjt-web-bff:latest
+    container_name: web-bff
+    restart: always
+    env_file:
+      - ../env/${ENV_NAME:-prod-green}.env
+    networks:
+      - rbjt-net
+    depends_on:
+      - gateway
+      - redis
+      - mysql
+
+  mobile-bff:
+    image: rbjt-mobile-bff:latest
+    container_name: mobile-bff
+    restart: always
+    env_file:
+      - ../env/${ENV_NAME:-prod-green}.env
+    networks:
+      - rbjt-net
+    depends_on:
+      - gateway
+      - redis
+      - mysql
+
+  admin-bff:
+    image: rbjt-admin-bff:latest
+    container_name: admin-bff
+    restart: always
+    env_file:
+      - ../env/${ENV_NAME:-prod-green}.env
+    networks:
+      - rbjt-net
+    depends_on:
+      - gateway
+      - redis
+      - mysql
+
+  mini-program-bff:
+    image: rbjt-mini-program-bff:latest
+    container_name: mini-program-bff
+    restart: always
+    env_file:
+      - ../env/${ENV_NAME:-prod-green}.env
+    networks:
+      - rbjt-net
+    depends_on:
+      - gateway
+      - redis
+      - mysql
+
+  # ==========================
+  # 微服务（全部容器化）
+  # ==========================
+  user-service:
+    image: rbjt-user-service:latest
+    container_name: user-service
+    restart: always
+    env_file:
+      - ../env/${ENV_NAME:-prod-green}.env
+    networks:
+      - rbjt-net
+    depends_on:
+      - mysql
+      - redis
+
+  product-service:
+    image: rbjt-product-service:latest
+    container_name: product-service
+    restart: always
+    env_file:
+      - ../env/${ENV_NAME:-prod-green}.env
+    networks:
+      - rbjt-net
+    depends_on:
+      - mysql
+
+  order-service:
+    image: rbjt-order-service:latest
+    container_name: order-service
+    restart: always
+    env_file:
+      - ../env/${ENV_NAME:-prod-green}.env
+    networks:
+      - rbjt-net
+    depends_on:
+      - mysql
+
+    payment-service:
+      image: rbjt-payment-service:latest
+      container_name: payment-service
+      restart: always
+      env_file:
+        - ../env/${ENV_NAME:-prod-green}.env
+      networks:
+        - rbjt-net
+      depends_on:
+        - mysql
+
+    shipping-service:
+      image: rbjt-shipping-service:latest
+      container_name: shipping-service
+      restart: always
+      env_file:
+        - ../env/${ENV_NAME:-prod-green}.env
+      networks:
+        - rbjt-net
+      depends_on:
+        - mysql
+
+    notification-service:
+      image: rbjt-notification-service:latest
+      container_name: notification-service
+      restart: always
+      env_file:
+        - ../env/${ENV_NAME:-prod-green}.env
+      networks:
+        - rbjt-net
+
+    search-service:
+      image: rbjt-search-service:latest
+      container_name: search-service
+      restart: always
+      env_file:
+        - ../env/${ENV_NAME:-prod-green}.env
+      networks:
+        - rbjt-net
+      depends_on:
+        - mysql
+
+  # ==========================
+  # Redis 缓存
+  # ==========================
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: always
+    networks:
+      - rbjt-net
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  # ==========================
+  # MySQL 数据库
+  # ==========================
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rbjt_root_pw}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-rbjt}
+      MYSQL_USER: ${MYSQL_USER:-rbjt}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-rbjt_pw}
+    ports:
+      - "3306:3306"
+    networks:
+      - rbjt-net
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../database/migrations:/docker-entrypoint-initdb.d
+
+# ==========================
+# 网络 & 数据卷（Google 风格）
+# ==========================
+networks:
+  rbjt-net:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  redis-data:
