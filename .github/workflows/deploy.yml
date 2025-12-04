@@ -10,47 +10,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # ------------------------------------------------------
-      # 1. 获取仓库
-      # ------------------------------------------------------
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # ------------------------------------------------------
-      # 2. 安装 Node 环境
-      # ------------------------------------------------------
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 18
           cache: 'pnpm'
 
-      # ------------------------------------------------------
-      # 3. 正式安装 pnpm（修复你当前的报错关键步骤）
-      # ------------------------------------------------------
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
           run_install: false
 
-      # ------------------------------------------------------
-      # 4. 调试输出（确保 pnpm 的确安装成功）
-      # ------------------------------------------------------
-      - name: Verify pnpm install
+      - name: Verify pnpm
         run: |
+          echo "Node version:"
           node -v
+          echo "pnpm version:"
           pnpm -v
 
-      # ------------------------------------------------------
-      # 5. 构建产物
-      # ------------------------------------------------------
       - name: Build Artifacts
         run: bash build/build-server.sh
 
-      # ------------------------------------------------------
-      # 6. 上传构建产物到 VPS
-      # ------------------------------------------------------
       - name: Upload to VPS
         uses: appleboy/scp-action@master
         with:
@@ -60,9 +44,6 @@ jobs:
           source: "build/artifacts/*"
           target: "/srv/upload"
 
-      # ------------------------------------------------------
-      # 7. 远程执行部署脚本（蓝绿切换）
-      # ------------------------------------------------------
       - name: Run Deploy Script
         uses: appleboy/ssh-action@master
         with:
