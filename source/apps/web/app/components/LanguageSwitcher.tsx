@@ -1,3 +1,4 @@
+// Updated by Codex – Static Export Compatibility Fix v1.0
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
@@ -21,13 +22,13 @@ export function LanguageSwitcher({ currentLocale, label }: Props) {
     segments[1] = locale;
     const nextPath = segments.join("/") || "/";
 
-    fetch("/api/preferences", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ locale }),
-    })
-      .catch((error) => console.error("language_switch_error", error))
-      .finally(() => router.push(nextPath));
+    try {
+      localStorage.setItem("rbjt_locale", locale);
+    } catch {
+      // Ignore preference persistence errors in static mode.
+    }
+
+    router.push(nextPath);
   };
 
   return (
