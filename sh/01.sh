@@ -1,171 +1,157 @@
 #!/bin/bash
 # ============================================================
-# RBJT Global — 01.sh v9.1 (模板层 → 构建层 Blue-Green 部署)
-# 模板层：/srv/srv （GitHub 同步目录，不构建）
+# RBJT Global — 01.sh v10 (阿里云标准｜纯静态 Blue-Green)
+# 模板层：/srv/srv （不可构建）
 # 构建层：/srv     （构建 + 运行层）
 # ============================================================
 
 set -euo pipefail
 
 echo "==============================================="
-echo "   RBJT Global — Blue-Green Deploy (01.sh v9.1)"
+echo "   RBJT Global — Blue-Green Deploy (v10)"
 echo "==============================================="
 
 # ------------------------------------------------------------
-# 1. 自动检测模板根目录（GitHub 目录 → VPS:/srv/srv）
+# 1. 自动定位模板层（/srv/srv）
 # ------------------------------------------------------------
 detect_template_root() {
-  local script_dir repo_root
-  script_dir=$(cd "$(dirname "$0")" && pwd)
-  repo_root=$(cd "$script_dir/.." && pwd)
-
-  if [ -d "$repo_root/source" ] && [ -d "$repo_root/nginx" ]; then
-    echo "$repo_root"
-    return
-  fi
-
-  if [ -d "/srv/srv/source" ] && [ -d "/srv/srv/nginx" ]; then
+  if [[ -d "/srv/srv/source" && -d "/srv/srv/nginx" ]]; then
     echo "/srv/srv"
     return
   fi
 
-  echo "❌ 无法定位模板根目录，必须包含 source/ 与 nginx/" >&2
+  echo "❌ 模板层不存在：/srv/srv"
   exit 1
 }
 
 TEMPLATE_ROOT=$(detect_template_root)
-echo "➡ 模板根目录：$TEMPLATE_ROOT"
-echo
-
-# ------------------------------------------------------------
-# 2. 定义运行层路径（/srv）
-# ------------------------------------------------------------
-RUNTIME_ROOT="/srv"
-RUNTIME_BLUE="$RUNTIME_ROOT/prod-blue"
-RUNTIME_GREEN="$RUNTIME_ROOT/prod-green"
-PROD_LINK="$RUNTIME_ROOT/prod"
+echo "➡ 模板层：$TEMPLATE_ROOT"
 
 SOURCE_TEMPLATE="$TEMPLATE_ROOT/source"
 BLUE_TEMPLATE="$TEMPLATE_ROOT/prod-blue"
 GREEN_TEMPLATE="$TEMPLATE_ROOT/prod-green"
 
 # ------------------------------------------------------------
-# 3. 自动选择 Blue 或 Green 环境
+# 2. 定义运行层（/srv）
+# ------------------------------------------------------------
+RUNTIME_ROOT="/srv"
+BLUE="$RUNTIME_ROOT/prod-blue"
+GREEN="$RUNTIME_ROOT/prod-green"
+PROD_LINK="$RUNTIME_ROOT/prod"
+
+# ------------------------------------------------------------
+# 3. 自动确定构建目标（Blue 或 Green）
 # ------------------------------------------------------------
 CURRENT=""
 
 if [[ -L "$PROD_LINK" ]]; then
-  CURRENT="$(readlink -f "$PROD_LINK")"
+  CURRENT=$(readlink -f "$PROD_LINK")
 fi
 
-if [[ "$CURRENT" == "$RUNTIME_BLUE" ]]; then
+if [[ "$CURRENT" == "$BLUE" ]]; then
   TARGET="green"
 else
   TARGET="blue"
 fi
 
-TARGET_TEMPLATE="$TEMPLATE_ROOT/prod-$TARGET"
 TARGET_RUNTIME="$RUNTIME_ROOT/prod-$TARGET"
+TARGET_TEMPLATE="$TEMPLATE_ROOT/prod-$TARGET"
 
 echo "➡ 当前环境：${CURRENT:-<无>}"
 echo "➡ 本次构建目标：$TARGET"
 echo
 
 # ------------------------------------------------------------
-# 4. 清理并复制模板 → 运行层
+# 4. 同步模板层 → 构建层（阿里云标准）
 # ------------------------------------------------------------
-echo "➡ 重建运行环境目录：$TARGET_RUNTIME"
+echo "➡ 重建运行层目录：$TARGET_RUNTIME"
 rm -rf "$TARGET_RUNTIME"
 mkdir -p "$TARGET_RUNTIME"
 
-echo "➡ 复制模板环境：$TARGET_TEMPLATE → $TARGET_RUNTIME"
+echo "➡ 同步模板 → $TARGET_RUNTIME"
 rsync -av --delete "$TARGET_TEMPLATE"/ "$TARGET_RUNTIME"/
 
-echo "➡ 复制源码用于构建：$SOURCE_TEMPLATE → $TARGET_RUNTIME/source"
+echo "➡ 复制 source/ → $TARGET_RUNTIME/source"
 rsync -av --delete "$SOURCE_TEMPLATE"/ "$TARGET_RUNTIME/source"/
 
-echo "✔ 模板复制完成"
+echo "✔ 模板同步完成"
 echo
 
 # ------------------------------------------------------------
-# 5. 构建前端（只能在运行层构建）
+# 5. 构建前端（Next.js Export）
 # ------------------------------------------------------------
 WEB_DIR="$TARGET_RUNTIME/source/apps/web"
+OUT_DIR="$WEB_DIR/out"
 
-if [ ! -d "$WEB_DIR" ]; then
+if [[ ! -d "$WEB_DIR" ]]; then
   echo "❌ 前端目录不存在：$WEB_DIR"
   exit 1
 fi
 
-echo "➡ 开始构建前端（Next.js）..."
+echo "➡ 构建前端（Next.js Export）..."
 cd "$WEB_DIR"
 
 if command -v pnpm >/dev/null 2>&1; then
-  echo "➡ 使用 pnpm install --no-frozen-lockfile ..."
   pnpm install --no-frozen-lockfile
   pnpm build
   pnpm export
 else
-  echo "➡ 使用 npm 构建 ..."
   npm install
   npm run build
   npm run export
 fi
 
-OUT_DIR="$WEB_DIR/out"
-
-if [ ! -d "$OUT_DIR" ]; then
-  echo "❌ 构建失败：未生成 out/ 目录"
+if [[ ! -d "$OUT_DIR" ]]; then
+  echo "❌ 构建失败：out/ 不存在"
   exit 1
 fi
 
-echo "✔ 前端构建完成：$OUT_DIR"
+echo "✔ 构建成功：$OUT_DIR"
 echo
 
 # ------------------------------------------------------------
-# 6. 部署静态文件到 release/web
+# 6. 发布静态文件（release/web）
 # ------------------------------------------------------------
 RELEASE_DIR="$TARGET_RUNTIME/release/web"
 
-echo "➡ 清理旧 release/web..."
+echo "➡ 发布静态文件 → $RELEASE_DIR"
 rm -rf "$RELEASE_DIR"
 mkdir -p "$RELEASE_DIR"
-
-echo "➡ 拷贝新静态文件到 release/web..."
 cp -R "$OUT_DIR"/ "$RELEASE_DIR"/
 
-echo "✔ 静态资源已部署：$RELEASE_DIR"
+echo "✔ 已发布：$RELEASE_DIR"
 echo
 
 # ------------------------------------------------------------
 # 7. 写入版本号
 # ------------------------------------------------------------
 VERSION=$(date +"%Y%m%d-%H%M%S")
-echo "{\"version\":\"$VERSION\"}" > "$TARGET_RUNTIME/current/version.json"
-
+echo "{\"version\":\"$VERSION\"}" > "$TARGET_RUNTIME/current_version.json"
 echo "✔ 版本号：$VERSION"
 echo
 
 # ------------------------------------------------------------
-# 8. 切换 /srv/prod → 当前目标环境
+# 8. 切换软链接 /srv/prod
 # ------------------------------------------------------------
 echo "➡ 更新 /srv/prod → $TARGET_RUNTIME"
-rm -f "$PROD_LINK"
-ln -s "$TARGET_RUNTIME" "$PROD_LINK"
-
-echo "✔ /srv/prod 已切换到 $TARGET_ENV"
+ln -sfn "$TARGET_RUNTIME" "$PROD_LINK"
+echo "✔ 当前 prod → $(readlink -f /srv/prod)"
 echo
 
 # ------------------------------------------------------------
-# 9. 更新 Nginx upstream-active.conf
+# 9. 重载 Nginx
 # ------------------------------------------------------------
-ACTIVE_UPSTREAM="$TEMPLATE_ROOT/nginx/upstream-active.conf"
-TARGET_UPSTREAM="$TEMPLATE_ROOT/nginx/upstream-$TARGET.conf"
+NGX="/etc/nginx"
 
-echo "➡ 切换 upstream-active.conf → upstream-$TARGET.conf"
-ln -sf "$TARGET_UPSTREAM" "$ACTIVE_UPSTREAM"
+echo "➡ 同步 nginx 模板 → /etc/nginx"
+cp -f "$TEMPLATE_ROOT/nginx/nginx.conf" "$NGX/nginx.conf"
+cp -f "$TEMPLATE_ROOT/nginx/mime.types" "$NGX/mime.types"
 
-echo "➡ 重载 Nginx ..."
+rm -f "$NGX/conf.d/"*.conf
+cp -f "$TEMPLATE_ROOT/nginx/https-redirect.conf" "$NGX/conf.d/"
+cp -f "$TEMPLATE_ROOT/nginx/40-site-https.conf" "$NGX/conf.d/"
+cp -f "$TEMPLATE_ROOT/nginx/security.conf" "$NGX/conf.d/" 2>/dev/null || true
+
 nginx -t
 systemctl reload nginx
 
