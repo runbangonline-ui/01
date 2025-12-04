@@ -22,8 +22,11 @@
       "@rbjt/shared/*": [
         "../../packages/shared/*"
       ],
+      "@rbjt/ui": [
+        "../../packages/ui/src/index"
+      ],
       "@rbjt/ui/*": [
-        "../../packages/ui/*"
+        "../../packages/ui/src/*"
       ],
       "@rbjt/i18n/*": [
         "../../packages/i18n/*"
