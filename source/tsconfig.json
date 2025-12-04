@@ -3,11 +3,24 @@
     "target": "ES2019",
     "module": "ESNext",
     "moduleResolution": "Node",
+
+    "baseUrl": ".",
+    "paths": {
+      "@rbjt/shared/*": ["packages/shared/*"],
+      "@rbjt/ui/*": ["packages/ui/*"],
+      "@rbjt/utils/*": ["packages/utils/*"]
+    },
+
     "declaration": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "strict": true
   },
-  "include": []
+  "include": [
+    "apps",
+    "packages",
+    "backend",
+    "infra"
+  ]
 }
