@@ -17,6 +17,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 18
+          check-latest: true       # ← ★ 修复 GitHub 自动 pnpm 步骤崩溃
           cache: 'pnpm'
 
       - name: Install pnpm
@@ -27,9 +28,7 @@ jobs:
 
       - name: Verify pnpm
         run: |
-          echo "Node version:"
           node -v
-          echo "pnpm version:"
           pnpm -v
 
       - name: Build Artifacts
