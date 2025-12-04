@@ -7,9 +7,10 @@ import Image from "next/image";
 export default async function ProductsPage({
   params,
 }: {
-  params: { lng: string };
+  params: Promise<{ lng: string }>;
 }) {
-  const lng: Locale = resolveLocale(params?.lng);
+  const resolvedParams = await params;
+  const lng: Locale = resolveLocale(resolvedParams?.lng);
   const dict = await getDictionary(lng);
 
   type Product = {

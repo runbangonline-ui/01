@@ -7,8 +7,13 @@ import { Button, ButtonLink } from "../components/ui/Button";
 
 // EN: Locale-specific homepage using dictionary.
 // ZH: 使用语言字典渲染的多语言首页。
-export default async function HomePage({ params }: { params: { lng: string } }) {
-  const lng: Locale = resolveLocale(params?.lng);
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ lng: string }>;
+}) {
+  const resolvedParams = await params;
+  const lng: Locale = resolveLocale(resolvedParams?.lng);
   const dict = await getDictionary(lng);
 
   const experienceTracks = dict.home_experience_tracks ?? [];

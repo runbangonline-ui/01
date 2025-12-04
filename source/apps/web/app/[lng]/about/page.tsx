@@ -4,9 +4,10 @@ import { resolveLocale, type Locale } from "../../i18n/languages";
 export default async function AboutPage({
   params,
 }: {
-  params: { lng: string };
+  params: Promise<{ lng: string }>;
 }) {
-  const lng: Locale = resolveLocale(params?.lng);
+  const resolvedParams = await params;
+  const lng: Locale = resolveLocale(resolvedParams?.lng);
   const dict = await getDictionary(lng);
 
   const stats: { label: string; value: string; hint: string }[] =

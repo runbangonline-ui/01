@@ -5,8 +5,13 @@ import { AccountLoginPanel } from "./AccountLoginPanel";
 import { getDictionary } from "../../i18n/getDictionary";
 import { resolveLocale, type Locale } from "../../i18n/languages";
 
-export default async function AccountPage({ params }: { params: { lng: string } }) {
-  const lng: Locale = resolveLocale(params?.lng);
+export default async function AccountPage({
+  params,
+}: {
+  params: Promise<{ lng: string }>;
+}) {
+  const resolvedParams = await params;
+  const lng: Locale = resolveLocale(resolvedParams?.lng);
   const dict = await getDictionary(lng);
 
   const benefits = dict.account_create_benefits ?? [];
