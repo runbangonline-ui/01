@@ -13,7 +13,9 @@
     "dev:web": "pnpm --filter web dev",
     "build:web": "pnpm --filter web build",
     "start:web": "pnpm --filter web start",
-    "build:all": "pnpm -r build"
+
+    "build:all": "pnpm -r build",
+    "build:workspace": "pnpm -r --parallel build"
   },
   "devDependencies": {
     "turbo": "2.6.1"
