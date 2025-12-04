@@ -1,11 +1,8 @@
-import path from "path";
-
+/** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: { externalDir: true },
-  webpack: (config) => config,
-  turbopack: false,
-  images: { unoptimized: true },
-  trailingSlash: true
-};
+  experimental: {
+    externalDir: true
+  }
+}
 
-export default nextConfig;
+module.exports = nextConfig

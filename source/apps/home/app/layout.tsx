@@ -1,5 +1,5 @@
 import "../globals.css";
-import { AppLayout, type NavItem } from "../../shared/ui/AppLayout";
+import { AppLayout, type NavItem } from "@rbjt/ui";
 
 const nav: NavItem[] = [
   { label: "运营总览", href: "/" },
