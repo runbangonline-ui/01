@@ -1,6 +1,6 @@
 // Updated by Codex – Static Export Compatibility Fix v1.0
 import type { MetadataRoute } from "next";
-import { buildAbsoluteUrl, siteUrl } from "../seo/siteMetadata";
+import { buildAbsoluteUrl, siteUrl } from "./seo/siteMetadata";
 
 export const dynamic = "force-static";
 

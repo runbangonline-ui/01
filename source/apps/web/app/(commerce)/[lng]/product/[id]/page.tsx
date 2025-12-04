@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
-import { FAKE_PRODUCTS } from "@/app/i18n/fake-products";
 import { getDictionary } from "@/i18n/getDictionary";
 import { resolveLocale, type Locale } from "@/i18n/languages";
+import { getProductById, type Product } from "@/lib/server/product-api";
 
 export default async function ProductDetailPage({
   params,
@@ -15,7 +15,14 @@ export default async function ProductDetailPage({
   const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
 
-  const product = FAKE_PRODUCTS.find((p) => p.id === Number(params.id));
+  let product: Product | null = null;
+
+  try {
+    product = await getProductById(params.id, lng);
+  } catch (error) {
+    console.error("[product-detail] Failed to load product", error);
+  }
+
   if (!product) return notFound();
 
   const title =

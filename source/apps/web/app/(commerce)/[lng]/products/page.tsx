@@ -1,6 +1,6 @@
 import { getDictionary } from "@/i18n/getDictionary";
 import { resolveLocale, type Locale } from "@/i18n/languages";
-import { FAKE_PRODUCTS } from "@/app/i18n/fake-products";
+import { getProducts, type Product } from "@/lib/server/product-api";
 
 // EN: Localized Products page placeholder.
 // ZH: 多语言「产品列表」页面占位实现。
@@ -11,6 +11,13 @@ export default async function ProductsPage({
 }) {
   const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
+  let products: Product[] = [];
+
+  try {
+    products = await getProducts(lng);
+  } catch (error) {
+    console.error("[products] Failed to load product list", error);
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 space-y-8">
@@ -29,11 +36,11 @@ export default async function ProductsPage({
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
-        {FAKE_PRODUCTS.map((p) => (
+        {products.map((p) => (
           <div key={p.id} className="border p-4 rounded-md shadow bg-white">
             <img src={p.image} alt={p.name} className="w-full h-40 object-cover" />
             <h3 className="font-semibold mt-2">{p.name}</h3>
-            <p className="text-primary">${p.price}</p>
+            {p.price !== undefined && <p className="text-primary">${p.price}</p>}
           </div>
         ))}
       </div>
