@@ -1,12 +1,17 @@
 #!/bin/bash
 set -euo pipefail
 
+SCRIPT_DIR=$(cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+REPO_ROOT=$(cd -- "$SCRIPT_DIR/.." && pwd)
+cd "$REPO_ROOT"
+
 echo "=============================================="
 echo " RBJT Global – Build Server Script (v2.1)"
 echo " 模板层打包（CI 不构建前端）"
+echo " 工作目录: $REPO_ROOT"
 echo "=============================================="
 
-BUILD_DIR="build/artifacts"
+BUILD_DIR="$REPO_ROOT/build/artifacts"
 
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
