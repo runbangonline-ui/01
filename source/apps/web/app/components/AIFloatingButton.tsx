@@ -1,6 +1,16 @@
-// EN: Placeholder for AI floating button.
-// ZH: AI 悬浮按钮占位组件（后续可接入真实聊天逻辑）。
+"use client";
 
-export function AIFloatingButton() {
-  return null;
+type Props = {
+  onClick?: () => void;
+};
+
+export function AIFloatingButton({ onClick }: Props) {
+  return (
+    <button
+      className="fixed bottom-6 right-6 z-40 rounded-full bg-blue-600 text-white px-4 py-3 shadow-lg"
+      onClick={onClick}
+    >
+      AI
+    </button>
+  );
 }
