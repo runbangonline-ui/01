@@ -1,4 +1,4 @@
-# frontend/shared
+# packages/shared
 
 RBJT Global 多端共享前端库，用于复用逻辑与 UI：
 

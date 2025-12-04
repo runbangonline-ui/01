@@ -1,4 +1,4 @@
-# frontend/home
+# apps/home
 
 RBJT Global 公司内部运营 / 运维后台（Internal OPS Portal）。
 - 内部员工查看和处理所有客户订单

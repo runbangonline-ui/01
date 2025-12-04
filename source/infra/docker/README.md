@@ -1,6 +1,6 @@
-# Frontend Docker assets
+# Web workspace Docker assets
 
-This directory contains Dockerfiles for the frontend monorepo. Because the Dockerfiles need access to the **frontend workspace root** (`source/frontend`: package.json, pnpm-lock.yaml, apps/, packages/, etc.), make sure the build context points there.
+This directory contains Dockerfiles for the web monorepo. Because the Dockerfiles need access to the **apps workspace root** (`source`: package.json, pnpm-lock.yaml, apps/, packages/, etc.), make sure the build context points there.
 
 ## Building the web image
 
@@ -19,7 +19,7 @@ docker build -f docker/Dockerfile.web -t rbjt-web ..
 Alternatively, from the repository root you can run:
 
 ```bash
-docker build -f source/frontend/docker/Dockerfile.web -t rbjt-web source/frontend
+docker build -f source/infra/docker/Dockerfile.web -t rbjt-web source
 ```
 
-Both commands use the frontend workspace as the build context so `package.json` is available during `pnpm install` and the build does not fail.
+Both commands use the `source` workspace as the build context so `package.json` is available during `pnpm install` and the build does not fail.

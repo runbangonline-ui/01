@@ -3,7 +3,7 @@
 This document describes how the repository maps to the blue/green layout under `/srv`, how traffic flows through the gateway → BFF → microservices stack, and how to start everything locally with Docker Compose.
 
 ## Topology (blue/green aware)
-- **Frontends** (`frontend/web`, `frontend/admin`, etc.) only talk to the **BFF**, never directly to microservices or databases.
+- **Web apps** (`apps/web`, `apps/admin`, etc.) only talk to the **BFF**, never directly to microservices or databases.
 - **Gateway (port 9000)** terminates client traffic, applies cross-cutting policies (CORS, rate-limit hooks, logging), and forwards `/bff/*` to the BFF plus `/api/*` to the respective services.
 - **BFF (port 4000)** orchestrates user/cart/order/payment flows and shapes responses per client channel.
 - **Microservices (ports 4101–4105)**: user, product, order, payment, shipping. All connect to **MySQL**; Redis is available for caching/session throttling.

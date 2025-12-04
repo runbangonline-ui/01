@@ -1,4 +1,4 @@
-# frontend/web
+# apps/web
 
 RBJT Global 面向所有访客的公开网站（PC + Mobile + 平板浏览器访问）。
 - 展示公司与产品

@@ -5,6 +5,9 @@ echo "==============================================="
 echo " RBJT Global • Rebuild /srv Directory Structure "
 echo "==============================================="
 
+WEB_APP="/srv/srv/source/apps/web"
+WEB_OUT="$WEB_APP/out"
+
 # 1) 备份现有 /srv
 BACKUP_DIR="/srv_backup_$(date +%Y%m%d_%H%M%S)"
 echo "→ Backup current /srv → $BACKUP_DIR"
@@ -21,18 +24,19 @@ mkdir -p /srv/env/prod
 mkdir -p /srv/env/prod-blue
 mkdir -p /srv/env/prod-green
 
-mkdir -p /srv/prod-blue/release/web
+mkdir -p /srv/prod-blue/release
 mkdir -p /srv/prod-blue/compose
 mkdir -p /srv/prod-blue/logs
 mkdir -p /srv/prod-blue/health
 
-mkdir -p /srv/prod-green/release/web
+mkdir -p /srv/prod-green/release
 mkdir -p /srv/prod-green/compose
 mkdir -p /srv/prod-green/logs
 mkdir -p /srv/prod-green/health
 
 # 软链接：prod → prod-blue
 ln -sfn /srv/prod-blue /srv/prod
+ln -sfn "$WEB_APP" /srv/prod/web
 
 mkdir -p /srv/services/user-service
 mkdir -p /srv/services/product-service
@@ -59,12 +63,16 @@ if [ -f "$BACKUP_DIR/nginx/nginx.conf" ]; then
 fi
 
 # 5) 恢复前端产物（如果存在）
+mkdir -p "$WEB_OUT"
+ln -sfn "$WEB_OUT" /srv/prod-blue/release/web
+ln -sfn "$WEB_OUT" /srv/prod-green/release/web
+
 if [ -d "$BACKUP_DIR/prod-blue/release/web" ]; then
-  cp -a "$BACKUP_DIR/prod-blue/release/web/." /srv/prod-blue/release/web/
+  cp -a "$BACKUP_DIR/prod-blue/release/web/." "$WEB_OUT/"
 fi
 
 if [ -d "$BACKUP_DIR/prod-green/release/web" ]; then
-  cp -a "$BACKUP_DIR/prod-green/release/web/." /srv/prod-green/release/web/
+  cp -a "$BACKUP_DIR/prod-green/release/web/." "$WEB_OUT/"
 fi
 
 echo "==============================================="

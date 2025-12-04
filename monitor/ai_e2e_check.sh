@@ -147,7 +147,7 @@ import json
 summary = {
     "timestamp": "$(date)",
     "gateway_health": "ok",
-    "frontend": "ok",
+    "web": "ok",
     "user_test": "$TMP_USER",
 }
 json.dump(summary, open("$REPORT_JSON", "w"), indent=2)
