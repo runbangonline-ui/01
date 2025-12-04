@@ -1,14 +1,12 @@
-"use client"
+import { SSOCallbackClient } from "./SSOCallbackClient";
 
-import { useAuth } from "@rbjt/shared/auth/useAuth"
+export const dynamic = "force-dynamic";
 
 export default function SSOCallbackPage() {
-  const { handleSSOCallback } = useAuth()
-
   return (
     <div className="p-6">
       <h1>Processing SSO...</h1>
-      {handleSSOCallback()}
+      <SSOCallbackClient />
     </div>
-  )
+  );
 }

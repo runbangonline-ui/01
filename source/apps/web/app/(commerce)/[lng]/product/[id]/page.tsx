@@ -3,9 +3,26 @@ import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
-import { FAKE_PRODUCTS } from "@/app/i18n/fake-products";
+import { getProductDetail, listProducts } from "@/lib/server/product-api";
+import { formatPrice } from "@/lib/utils";
 import { getDictionary } from "@/i18n/getDictionary";
-import { resolveLocale, type Locale } from "@/i18n/languages";
+import { resolveLocale, supportedLocales, type Locale } from "@/i18n/languages";
+
+const PRODUCT_IMAGE_FALLBACK = "/product-placeholder.svg";
+
+export const dynamicParams = false;
+export const revalidate = 180;
+
+export const generateStaticParams = async () => {
+  const products = await listProducts();
+  const ids = products
+    .map((product) => product.id)
+    .filter(Boolean)
+    .map((id) => String(id))
+    .slice(0, 50);
+
+  return supportedLocales.flatMap((lng) => ids.map((id) => ({ lng, id })));
+};
 
 export default async function ProductDetailPage({
   params,
@@ -14,13 +31,13 @@ export default async function ProductDetailPage({
 }) {
   const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
+  const product = await getProductDetail(params.id);
 
-  const product = FAKE_PRODUCTS.find((p) => p.id === Number(params.id));
   if (!product) return notFound();
 
-  const title =
-    dict.page_product_detail_title?.replace("{id}", params.id) ?? `Product #${params.id}`;
+  const title = dict.page_product_detail_title?.replace("{id}", params.id) ?? product.name;
   const description =
+    product.description ??
     dict.page_product_detail_desc?.replace("{lng}", lng) ??
     "Localized detail view for cross-border buyers.";
 
@@ -28,9 +45,9 @@ export default async function ProductDetailPage({
     <Section className="mx-auto max-w-6xl space-y-10">
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
         <Card className="space-y-6 p-6">
-          <div className="aspect-square overflow-hidden rounded-xl border border-slate-100">
+          <div className="aspect-square overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
             <img
-              src={product.image}
+              src={product.image || PRODUCT_IMAGE_FALLBACK}
               alt={product.name}
               className="h-full w-full object-cover"
               loading="lazy"
@@ -39,7 +56,12 @@ export default async function ProductDetailPage({
           <div className="space-y-2">
             <h1 className="text-3xl font-semibold text-slate-900">{product.name}</h1>
             <p className="text-lg text-slate-700">{title}</p>
-            <p className="text-xl font-semibold text-emerald-600">${product.price}</p>
+            <p className="text-xl font-semibold text-emerald-600">
+              {formatPrice(product.price, product.currency ?? "USD", lng) ?? dict.products_price_unknown}
+            </p>
+            {product.sku ? (
+              <p className="text-xs uppercase tracking-wide text-slate-500">SKU: {product.sku}</p>
+            ) : null}
           </div>
           <ButtonLink href={`/${lng}/products`} trackingId="product-back" trackingLocale={lng}>
             {dict.products_back_to_list ?? "Back to products"}
@@ -53,7 +75,7 @@ export default async function ProductDetailPage({
           <p className="text-sm text-slate-700">{description}</p>
           <p className="rounded-md bg-slate-50 p-3 text-xs text-slate-600">
             {dict.page_product_detail_hint ??
-              "Demo data only. Wire this view to your product catalog service for production."}
+              "Production-ready product detail view powered by the RBJT Global API."}
           </p>
         </Card>
       </div>

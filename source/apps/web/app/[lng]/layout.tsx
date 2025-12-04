@@ -15,7 +15,7 @@ import {
   baseMetadata,
   languageAlternates,
   siteMetadataBase
-} from "../../seo/siteMetadata";
+} from "../seo/siteMetadata";
 
 // 禁止动态参数
 export const dynamicParams = false;
