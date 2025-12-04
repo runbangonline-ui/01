@@ -8,7 +8,34 @@ echo "=============================================="
 BASE=/srv
 REPO_ROOT=/srv/srv
 DEPLOY_ROOT=$REPO_ROOT/deploy
-ACTIVE=$(cat /srv/monitor/active_env.json)
+ACTIVE_FILE=/srv/monitor/active_env.json
+VERSION_FILE=/srv/monitor/active_version.json
+NGINX_TEMPLATE=$DEPLOY_ROOT/nginx
+
+parse_active_env() {
+  if [ ! -f "$ACTIVE_FILE" ]; then
+    echo "blue"
+    return
+  fi
+
+  local raw value
+  raw=$(cat "$ACTIVE_FILE")
+
+  value=$(echo "$raw" | sed -n 's/.*"active"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+  if [ -z "$value" ]; then
+    value=$(echo "$raw" | tr -d '" ')
+  fi
+
+  value=${value#prod-}
+
+  if [ "$value" != "blue" ] && [ "$value" != "green" ]; then
+    value="blue"
+  fi
+
+  echo "$value"
+}
+
+ACTIVE=$(parse_active_env)
 
 if [ "$ACTIVE" = "blue" ]; then
   TARGET="green"
@@ -46,6 +73,57 @@ cp -r out/* $TARGET_DIR/release/web/
 echo "➡ 健康检查构建产物..."
 curl -sf http://localhost/test || { echo "❌ 构建失败"; exit 1; }
 
+echo "➡ 写入版本信息..."
+PREV_VERSION_JSON=$(cat "$VERSION_FILE" 2>/dev/null || echo "{}")
+GIT_COMMIT=$(cd "$REPO_ROOT" && git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+BUILD_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+VERSION="$GIT_COMMIT-$BUILD_TIME"
+
+VERSION_JSON=$(cat <<EOF
+{
+  "active": "prod-$TARGET",
+  "version": "$VERSION",
+  "commit": "$GIT_COMMIT",
+  "built_at": "$BUILD_TIME"
+}
+EOF
+)
+
+echo "$VERSION_JSON" > "$TARGET_DIR/version.json"
+echo "$VERSION_JSON" > "$TARGET_DIR/release/web/version.json"
+echo "$VERSION_JSON" > "$VERSION_FILE"
+echo "{\"active\":\"prod-$TARGET\"}" > "$ACTIVE_FILE"
+
+echo "➡ 切换 prod-active 指向 prod-$TARGET..."
+ln -sfn "$TARGET_DIR" "$BASE/prod-active"
+
+echo "➡ 更新 Nginx upstream 至 prod-$TARGET..."
+ln -sfn "$NGINX_TEMPLATE/upstream-$TARGET.conf" "$NGINX_TEMPLATE/upstream-active.conf"
+cp "$NGINX_TEMPLATE/upstream-active.conf" /etc/nginx/conf.d/upstream-active.conf
+
+echo "➡ 自动生成回滚脚本..."
+ROLLBACK_SCRIPT=/srv/monitor/rollback_latest.sh
+
+cat > "$ROLLBACK_SCRIPT" <<EOF
+#!/usr/bin/env bash
+set -e
+
+echo "➡ 回滚至：prod-$ACTIVE"
+ln -sfn "$NGINX_TEMPLATE/upstream-$ACTIVE.conf" "$NGINX_TEMPLATE/upstream-active.conf"
+cp "$NGINX_TEMPLATE/upstream-active.conf" /etc/nginx/conf.d/upstream-active.conf
+ln -sfn "$BASE/prod-$ACTIVE" "$BASE/prod-active"
+echo "{\"active\":\"prod-$ACTIVE\"}" > "$ACTIVE_FILE"
+cat > "$VERSION_FILE" <<'JSON'
+$PREV_VERSION_JSON
+JSON
+nginx -t && systemctl reload nginx
+echo "✔ 已回滚至 prod-$ACTIVE"
+EOF
+chmod +x "$ROLLBACK_SCRIPT"
+
+echo "➡ 重载 Nginx..."
+nginx -t && systemctl reload nginx
+
 echo "=============================================="
-echo " ✔ 构建完成，可执行 switch.sh 切换"
+echo " ✔ 构建 & 发布完成 → 已上线 prod-$TARGET"
 echo "=============================================="
