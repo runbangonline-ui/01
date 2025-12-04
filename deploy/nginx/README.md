@@ -1,17 +1,34 @@
-deploy/nginx/
-│
-├── nginx.conf
-├── mime.types
-├── web.conf
-├── upstream-blue.conf
-├── upstream-green.conf
-│
-├── conf.d/
-│   ├── site.conf           ← HTTP 入口 + 健康检查
-│   ├── security.conf       ← 可选
-│   ├── https-redirect.conf ← 可选
-│
-└── 40-site-https.conf      ← 可选
+# → 分发到：/etc/nginx/nginx.conf
+deploy/nginx/nginx.conf                 # Nginx 主配置（全局入口）
+
+# → 分发到：/etc/nginx/mime.types
+deploy/nginx/mime.types                 # MIME 类型声明文件（静态资源类型）
+
+# → 分发到：/etc/nginx/web.conf
+deploy/nginx/web.conf                   # 网站公共 server 配置片段（供 include 调用）
+
+
+# → 分发到：/etc/nginx/upstream-blue.conf
+deploy/nginx/upstream-blue.conf         # 蓝环境 upstream（蓝色容器上游）
+
+# → 分发到：/etc/nginx/upstream-green.conf
+deploy/nginx/upstream-green.conf        # 绿环境 upstream（绿色容器上游）
+
+
+# → 分发到：/etc/nginx/conf.d/site.conf
+deploy/nginx/conf.d/site.conf           # 主站点配置（入口、反代、静态资源）
+
+# → 分发到：/etc/nginx/conf.d/security.conf
+deploy/nginx/conf.d/security.conf       # 可选：安全增强配置（Headers、限制等）
+
+# → 分发到：/etc/nginx/conf.d/https-redirect.conf
+deploy/nginx/conf.d/https-redirect.conf # 可选：80 → 443 强制跳转规则
+
+
+# → 分发到：/etc/nginx/conf.d/40-site-https.conf
+deploy/nginx/40-site-https.conf         # 可选：最终 HTTPS server 收口配置（排序 40）
+
+
 一、01.sh 需要使用、必须复制或建立软连接的文件（生产环境必需）
 
 这些是 生产级静态网站（Next.js Export） + 蓝绿部署 必须依赖的：
