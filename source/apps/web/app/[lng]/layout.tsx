@@ -85,7 +85,7 @@ export default async function LocaleLayout({
 
         {/* 这两个组件已移至 Client Component 文件，避免 ssr:false 报错 */}
         <LazyWeChatServiceWidget dict={dict} />
-        <LazyAIAssistantLauncher locale={lng} dict={dict} />
+        <LazyAIAssistantLauncher />
 
         <ClientErrorBoundary
           title="We hit a snag"
