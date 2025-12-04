@@ -1,33 +1,33 @@
-#!/usr/bin/env bash
+#!/bin/bash
+# ============================================================
+# RBJT Global — rollback_web.sh (自动回滚 v6.0)
+# ============================================================
+
 set -e
 
-BLUE="/srv/prod-blue"
-GREEN="/srv/prod-green"
-PROD_LINK="/srv/prod"
+MONITOR_DIR="/srv/srv/monitor"
+ACTIVE_FILE="$MONITOR_DIR/active_env.json"
 
-if [ ! -L "$PROD_LINK" ]; then
-    echo "错误：/srv/prod 不是软链接！回滚失败。"
+if [[ ! -f "$ACTIVE_FILE" ]]; then
+    echo "❌ active_env.json 不存在，无法执行回滚。"
     exit 1
 fi
 
-CURRENT=$(readlink "$PROD_LINK")
+CURRENT=$(jq -r '.active' "$ACTIVE_FILE")
 
-if [[ "$CURRENT" == "$BLUE" ]]; then
-    TARGET="$GREEN"
-    TARGET_NAME="green"
+if [[ "$CURRENT" == "blue" ]]; then
+    TARGET="green"
 else
-    TARGET="$BLUE"
-    TARGET_NAME="blue"
+    TARGET="blue"
 fi
 
 echo "==============================================="
-echo " 正在执行 RBJT Global • Web 回滚"
-echo " 当前生产环境：$CURRENT"
-echo " 回滚目标环境：$TARGET_NAME"
+echo "   RBJT Global — 回滚到 $TARGET 环境"
 echo "==============================================="
 
-ln -sfn "$TARGET" "$PROD_LINK"
+bash /srv/srv/sh/switch.sh "$TARGET"
 
-echo "{ \"active\": \"$TARGET_NAME\", \"timestamp\": \"$(date)\" }" > /srv/monitor/active_env.json
+echo "{\"active\":\"$TARGET\"}" > "$ACTIVE_FILE"
 
-echo "回滚成功：/srv/prod → $TARGET_NAME"
+echo "✔ 回滚完成，新激活环境：$TARGET"
+echo "==============================================="
