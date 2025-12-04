@@ -1,3 +1,6 @@
+# 由脚本自动写入  upstream-blue.conf / upstream-green.conf
+/etc/nginx/upstream-active.conf         # 可选：最终 HTTPS server 收口配置（排序 40）
+
 # → 分发到：/etc/nginx/nginx.conf
 deploy/nginx/nginx.conf                 # Nginx 主配置（全局入口）
 
