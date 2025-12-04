@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { defaultLocale, supportedLocales } from "../app/i18n/languages";
+import { defaultLocale, supportedLocales } from "../i18n/languages";
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.rbjtglobal.com").replace(/\/$/, "");
-
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://rbjtglobal.com").replace(
+  /\/$/,
+  "",
+);
 export const siteMetadataBase = new URL(siteUrl);
 
 export const languageAlternates: Record<string, string> = Object.fromEntries(
@@ -17,16 +19,16 @@ export function buildAbsoluteUrl(path = "/") {
 export const baseMetadata: Metadata = {
   metadataBase: siteMetadataBase,
   title: "RBJT Global • Borderless Commerce Infrastructure",
-  description: "Fast, resilient infrastructure for cross-border buyers and operators, built with Google-friendly defaults.",
+  description:
+    "Fast, resilient infrastructure for cross-border buyers and operators, built with Google-friendly defaults.",
   keywords: [
     "RBJT Global",
-    "cross-border",
-    "commerce platform",
-    "B2B infrastructure",
-    "low latency",
-    "international buyers",
+    "Alibaba style API",
+    "cross-border commerce",
+    "B2B platform",
+    "international wholesale",
+    "global supply chain",
   ],
-  applicationName: "RBJT Global",
   alternates: {
     canonical: "/",
     languages: languageAlternates,

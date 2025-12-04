@@ -43,3 +43,5 @@ export function isLocale(value: string | undefined): value is Locale {
   if (!value) return false;
   return (supportedLocales as readonly string[]).includes(value);
 }
+
+export const staticLocaleParams = supportedLocales.map((lng) => ({ lng }));

@@ -4,7 +4,7 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig = {
-  output: "export",
+  output: "standalone",
   trailingSlash: true,
   images: { unoptimized: true },
   typescript: { ignoreBuildErrors: true },
@@ -13,6 +13,7 @@ const nextConfig = {
 
   webpack: (config) => {
     const root = path.resolve(__dirname, "../../");
+    const appRoot = __dirname;
 
     config.resolve.alias = {
       ...config.resolve.alias,
@@ -25,6 +26,11 @@ const nextConfig = {
       "@shared": path.join(root, "packages/shared"),
       "@ui": path.join(root, "packages/ui"),
       "@utils": path.join(root, "packages/utils"),
+      "@": path.join(appRoot, "app"),
+      "@/app": path.join(appRoot, "app"),
+      "@/components": path.join(appRoot, "app/components"),
+      "@/lib": path.join(appRoot, "lib"),
+      "@/types": path.join(appRoot, "types"),
     };
 
     return config;
