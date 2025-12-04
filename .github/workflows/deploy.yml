@@ -1,43 +1,77 @@
-name: RBJT Global Deploy
+name: RBJT Global • Full Auto Deploy
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      # 第一步：Checkout
+      # --------------------------------------------------------
+      # 1) Checkout 仓库
+      # --------------------------------------------------------
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      # 第二步：安装 pnpm
+      # --------------------------------------------------------
+      # 2) 配置 SSH
+      # --------------------------------------------------------
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_KEY }}
+
+      - name: Add VPS to known_hosts
+        run: ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+
+      # --------------------------------------------------------
+      # 3) 同步 GitHub → VPS:/srv/srv/
+      # （这一步确保 01.sh 始终运行最新代码）
+      # --------------------------------------------------------
+      - name: Sync GitHub → VPS:/srv/srv/
+        run: |
+          ssh root@${{ secrets.VPS_HOST }} "mkdir -p /srv/srv"
+          rsync -avz --delete \
+            ./ \
+            root@${{ secrets.VPS_HOST }}:/srv/srv/
+
+      # --------------------------------------------------------
+      # 4) 安装 pnpm
+      # --------------------------------------------------------
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
 
-      # 第三步：安装 Node（生产构建用 Node 18）
+      # --------------------------------------------------------
+      # 5) 安装 Node LTS（Next.js 推荐 Node18）
+      # --------------------------------------------------------
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 18
 
-      # 第四步：确认构建工具版本
       - name: Verify Versions
         run: |
           node -v
           pnpm -v
 
-      # 第五步：构建服务器产物（你已有的脚本）
+      # --------------------------------------------------------
+      # 6) 构建产物
+      # --------------------------------------------------------
       - name: Build Artifacts
         run: bash build/build-server.sh
 
-      # 第六步：上传构建产物到 VPS
-      - name: Upload to VPS
+      # --------------------------------------------------------
+      # 7) 上传构建产物到 VPS:/srv/upload
+      # --------------------------------------------------------
+      - name: Upload Artifacts to VPS
         uses: appleboy/scp-action@master
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -46,8 +80,10 @@ jobs:
           source: "build/artifacts/*"
           target: "/srv/upload"
 
-      # 第七步：执行蓝绿部署（新版路径 & v12 一键切换）
-      - name: Run Deploy Script
+      # --------------------------------------------------------
+      # 8) 执行蓝绿部署（01.sh）
+      # --------------------------------------------------------
+      - name: Run Blue-Green Deploy
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -55,3 +91,6 @@ jobs:
           key: ${{ secrets.VPS_KEY }}
           script: |
             bash /srv/srv/deploy/prod-template/scripts/01.sh
+
+      - name: Deployment Completed
+        run: echo "🎉 All steps done — RBJT Global deployed!"
