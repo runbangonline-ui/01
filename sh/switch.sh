@@ -1,42 +1,26 @@
-#!/bin/bash
-# ============================================================
-# RBJT Global — switch.sh (蓝绿环境手动切换 v5.0)
-# ============================================================
-
+#!/usr/bin/env bash
 set -e
 
-TARGET="$1"
+ACTIVE=$(cat /srv/monitor/active_env.json)
 
-if [[ "$TARGET" != "blue" && "$TARGET" != "green" ]]; then
-    echo "❌ 用法：bash switch.sh blue|green"
-    exit 1
+if [ "$ACTIVE" = "blue" ]; then
+  NEW="green"
+else
+  NEW="blue"
 fi
 
-TEMPLATE_ROOT="/srv/srv/nginx"
-UPSTREAM_ACTIVE="$TEMPLATE_ROOT/upstream-active.conf"
-UPSTREAM_TARGET="$TEMPLATE_ROOT/upstream-$TARGET.conf"
+echo "➡ 当前在线：$ACTIVE"
+echo "➡ 正在切换至：$NEW"
 
-RUNTIME_ROOT="/srv"
-TARGET_ENV="$RUNTIME_ROOT/prod-$TARGET"
+# 修改 upstream-active.conf
+ln -sfn /srv/srv/nginx/upstream-$NEW.conf /srv/srv/nginx/upstream-active.conf
+cp /srv/srv/nginx/upstream-active.conf /etc/nginx/conf.d/upstream-active.conf
 
-echo "==============================================="
-echo "   RBJT Global — 手动切换到 $TARGET 环境"
-echo "==============================================="
+# 重启 Nginx
+nginx -t && systemctl reload nginx
 
-if [[ ! -d "$TARGET_ENV" ]]; then
-    echo "❌ 目标环境不存在：$TARGET_ENV"
-    exit 1
-fi
+echo "$NEW" > /srv/monitor/active_env.json
 
-echo "➡ 更新 upstream-active.conf → $TARGET"
-ln -sf "$UPSTREAM_TARGET" "$UPSTREAM_ACTIVE"
-
-echo "➡ 更新 /srv/prod → 指向 $TARGET_ENV"
-rm -f "$RUNTIME_ROOT/prod"
-ln -s "$TARGET_ENV" "$RUNTIME_ROOT/prod"
-
-systemctl reload nginx
-
-echo "==============================================="
-echo "✔ 已手动切换到：$TARGET"
-echo "==============================================="
+echo "================================"
+echo " ✔ 已切换至：$NEW 环境"
+echo "================================"
