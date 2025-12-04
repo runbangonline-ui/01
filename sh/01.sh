@@ -104,14 +104,17 @@ echo "➡ 开始构建前端（Next.js）..."
 cd "$WEB_DIR"
 
 if command -v pnpm >/dev/null 2>&1; then
-  pnpm install --frozen-lockfile
+  echo "➡ 检测到 pnpm，使用 --no-frozen-lockfile 安装依赖 ..."
+  pnpm install --no-frozen-lockfile
   pnpm build
   pnpm export
 else
+  echo "➡ 使用 npm 构建 ..."
   npm install
   npm run build
   npm run export
 fi
+
 
 OUT_DIR="$WEB_DIR/out"
 
