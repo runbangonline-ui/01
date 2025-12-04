@@ -11,7 +11,7 @@ services:
     ports:
       - "8080:8080"           # Gateway 对外统一出口
     env_file:
-      - ../env/prod/app.env   # 生产环境变量文件
+      - ../env/${ENV_NAME:-prod-blue}.env   # 生产环境变量文件
     depends_on:
       - user-service
       - product-service
@@ -38,7 +38,7 @@ services:
     container_name: web-bff
     restart: always
     env_file:
-      - ../env/prod/app.env
+      - ../env/${ENV_NAME:-prod-blue}.env
     networks:
       - rbjt-net
     depends_on:
@@ -51,7 +51,7 @@ services:
     container_name: mobile-bff
     restart: always
     env_file:
-      - ../env/prod/app.env
+      - ../env/${ENV_NAME:-prod-blue}.env
     networks:
       - rbjt-net
     depends_on:
@@ -64,7 +64,7 @@ services:
     container_name: admin-bff
     restart: always
     env_file:
-      - ../env/prod/app.env
+      - ../env/${ENV_NAME:-prod-blue}.env
     networks:
       - rbjt-net
     depends_on:
@@ -77,7 +77,7 @@ services:
     container_name: mini-program-bff
     restart: always
     env_file:
-      - ../env/prod/app.env
+      - ../env/${ENV_NAME:-prod-blue}.env
     networks:
       - rbjt-net
     depends_on:
@@ -93,7 +93,7 @@ services:
     container_name: user-service
     restart: always
     env_file:
-      - ../env/prod/app.env
+      - ../env/${ENV_NAME:-prod-blue}.env
     networks:
       - rbjt-net
     depends_on:
@@ -105,7 +105,7 @@ services:
     container_name: product-service
     restart: always
     env_file:
-      - ../env/prod/app.env
+      - ../env/${ENV_NAME:-prod-blue}.env
     networks:
       - rbjt-net
     depends_on:
@@ -116,53 +116,53 @@ services:
     container_name: order-service
     restart: always
     env_file:
-      - ../env/prod/app.env
+      - ../env/${ENV_NAME:-prod-blue}.env
     networks:
       - rbjt-net
     depends_on:
       - mysql
 
-  payment-service:
-    image: rbjt-payment-service:latest
-    container_name: payment-service
-    restart: always
-    env_file:
-      - ../env/prod/app.env
-    networks:
-      - rbjt-net
-    depends_on:
-      - mysql
+    payment-service:
+      image: rbjt-payment-service:latest
+      container_name: payment-service
+      restart: always
+      env_file:
+        - ../env/${ENV_NAME:-prod-blue}.env
+      networks:
+        - rbjt-net
+      depends_on:
+        - mysql
 
-  shipping-service:
-    image: rbjt-shipping-service:latest
-    container_name: shipping-service
-    restart: always
-    env_file:
-      - ../env/prod/app.env
-    networks:
-      - rbjt-net
-    depends_on:
-      - mysql
+    shipping-service:
+      image: rbjt-shipping-service:latest
+      container_name: shipping-service
+      restart: always
+      env_file:
+        - ../env/${ENV_NAME:-prod-blue}.env
+      networks:
+        - rbjt-net
+      depends_on:
+        - mysql
 
-  notification-service:
-    image: rbjt-notification-service:latest
-    container_name: notification-service
-    restart: always
-    env_file:
-      - ../env/prod/app.env
-    networks:
-      - rbjt-net
+    notification-service:
+      image: rbjt-notification-service:latest
+      container_name: notification-service
+      restart: always
+      env_file:
+        - ../env/${ENV_NAME:-prod-blue}.env
+      networks:
+        - rbjt-net
 
-  search-service:
-    image: rbjt-search-service:latest
-    container_name: search-service
-    restart: always
-    env_file:
-      - ../env/prod/app.env
-    networks:
-      - rbjt-net
-    depends_on:
-      - mysql
+    search-service:
+      image: rbjt-search-service:latest
+      container_name: search-service
+      restart: always
+      env_file:
+        - ../env/${ENV_NAME:-prod-blue}.env
+      networks:
+        - rbjt-net
+      depends_on:
+        - mysql
 
   # ==========================
   # Redis 缓存
