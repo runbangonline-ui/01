@@ -1,13 +1,18 @@
-import { getDictionary } from "../../../i18n/getDictionary";
-import { resolveLocale, type Locale } from "../../../i18n/languages";
+import { FAKE_PRODUCTS } from "@/app/i18n/fake-products";
 
-// EN: Localized product detail page placeholder.
-// ZH: 多语言产品详情页面占位实现。
-export default async function ProductDetailPage({
+export default function ProductDetailPage({
   params,
 }: {
   params: { lng: string; id: string };
 }) {
+  const product = FAKE_PRODUCTS.find((p) => p.id === Number(params.id));
+  if (!product) return <div>Product Not Found</div>;
+
+  return (
+    <div className="p-8">
+      <img src={product.image} className="w-96 h-96 object-cover" />
+      <h1 className="text-3xl font-bold mt-4">{product.name}</h1>
+      <p className="text-2xl text-primary mt-2">${product.price}</p>
   const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
 
