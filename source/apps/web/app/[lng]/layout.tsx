@@ -29,8 +29,13 @@ export function generateStaticParams() {
 }
 
 // 动态生成 metadata
-export async function generateMetadata({ params }: { params: { lng: string } }): Promise<Metadata> {
-  const lng: Locale = resolveLocale(params?.lng);
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lng: string }>;
+}): Promise<Metadata> {
+  const resolvedParams = await params;
+  const lng: Locale = resolveLocale(resolvedParams?.lng);
   const dict = await getDictionary(lng);
 
   const title = dict.hero_title ?? `RBJT Global (${lng})`;
@@ -67,9 +72,10 @@ export default async function LocaleLayout({
   params,
 }: {
   children: ReactNode;
-  params: { lng: string };
+  params: Promise<{ lng: string }>;
 }) {
-  const lng: Locale = resolveLocale(params?.lng);
+  const resolvedParams = await params;
+  const lng: Locale = resolveLocale(resolvedParams?.lng);
   const dict = await getDictionary(lng);
 
   return (

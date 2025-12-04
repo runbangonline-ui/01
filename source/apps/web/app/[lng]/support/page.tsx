@@ -1,8 +1,13 @@
 import { getDictionary } from "../../i18n/getDictionary";
 import { resolveLocale, type Locale } from "../../i18n/languages";
 
-export default async function SupportPage({ params }: { params: { lng: string } }) {
-  const lng: Locale = resolveLocale(params?.lng);
+export default async function SupportPage({
+  params,
+}: {
+  params: Promise<{ lng: string }>;
+}) {
+  const resolvedParams = await params;
+  const lng: Locale = resolveLocale(resolvedParams?.lng);
   const dict = await getDictionary(lng);
 
   return (

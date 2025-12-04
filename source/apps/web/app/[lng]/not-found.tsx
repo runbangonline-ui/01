@@ -8,8 +8,13 @@ import {
   type Locale,
 } from "../i18n/languages";
 
-export default async function NotFound({ params }: { params: { lng: string } }) {
-  const lng: Locale = resolveLocale(params?.lng);
+export default async function NotFound({
+  params,
+}: {
+  params: Promise<{ lng: string }>;
+}) {
+  const resolvedParams = await params;
+  const lng: Locale = resolveLocale(resolvedParams?.lng);
   const dict = await getDictionary(lng);
   const localeLabel = localeNames[lng] ?? lng;
 

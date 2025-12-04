@@ -4,8 +4,13 @@ import { Section } from "../../components/ui/Section";
 import { Card } from "../../components/ui/Card";
 import { ButtonLink } from "../../components/ui/Button";
 
-export default async function CommerceDemoPage({ params }: { params: { lng: string } }) {
-  const lng: Locale = resolveLocale(params?.lng);
+export default async function CommerceDemoPage({
+  params,
+}: {
+  params: Promise<{ lng: string }>;
+}) {
+  const resolvedParams = await params;
+  const lng: Locale = resolveLocale(resolvedParams?.lng);
   const products = (await CommerceAPI.products()).products || [];
 
   return (
