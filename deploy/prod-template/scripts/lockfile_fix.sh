@@ -22,8 +22,18 @@ detect_repo_root() {
     return
   fi
 
+  if [[ -f "$repo_root/source/pnpm-lock.yaml" ]]; then
+    echo "$repo_root/source"
+    return
+  fi
+
   if [[ -f "/srv/srv/pnpm-lock.yaml" ]]; then
     echo "/srv/srv"
+    return
+  fi
+
+  if [[ -f "/srv/srv/source/pnpm-lock.yaml" ]]; then
+    echo "/srv/srv/source"
     return
   fi
 

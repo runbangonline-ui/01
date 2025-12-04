@@ -3,16 +3,16 @@
 本仓库是 **模板层（GitHub）**，用于在阿里云环境下快速搭建静态站点的蓝绿部署。模板层保持纯净：只存放 Nginx 配置、环境变量样板和发布脚本，不包含任何构建产物或运行时数据。
 
 ## 蓝绿部署概览
-- **Blue / Green**：两套独立的站点目录（`prod-blue/`、`prod-green/`），只在模板层保留环境与配置骨架；真正的代码、构建产物在运行层生成。
-- **切换方式**：通过 Nginx upstream 指向当前活跃版本；`switch.sh` 支持手动切换，`auto-health-cron.sh` 结合健康检查可自动回退。
-- **回滚策略**：`rollback_web.sh` 将流量切回上一个健康版本，并复用上次发布的构建产物。
+- **Blue / Green**：两套独立的站点目录（`deploy/prod-blue-template/`、`deploy/prod-green-template/`），只在模板层保留环境与配置骨架；真正的代码、构建产物在运行层生成。
+- **切换方式**：通过 Nginx upstream 指向当前活跃版本；`deploy/prod-template/scripts/switch.sh` 支持手动切换，`deploy/prod-template/scripts/auto-health-cron.sh` 结合健康检查可自动回退。
+- **回滚策略**：`deploy/prod-template/scripts/rollback_web.sh` 将流量切回上一个健康版本，并复用上次发布的构建产物。
 
 ## 模板层 vs 运行层
 - **模板层（仓库）**：
-  - `nginx/`：静态站标准配置（含 HTTPS、缓存、安全头）。
-  - `prod-blue/`、`prod-green/`：仅包含 `env/`（环境变量样板）、`conf/`、`compose/` 占位目录。
-  - `env/`：公共环境变量样板（`prod.env`、`prod-blue.env`、`prod-green.env`、`staging.env`、`test.env`、`local.env.example`）。
-  - `sh/`：蓝绿全流程、切换、回滚与健康检查脚本。
+  - `deploy/nginx/`：静态站标准配置（含 HTTPS、缓存、安全头）。
+  - `deploy/prod-blue-template/`、`deploy/prod-green-template/`：仅包含 `env/`（环境变量样板）、`conf/`、`compose/` 占位目录及发布目录占位。
+  - `deploy/prod-template/env/`：公共环境变量样板（`prod.env`、`prod-blue.env`、`prod-green.env`、`staging.env`、`test.env`、`local.env.example`）。
+  - `deploy/prod-template/scripts/`：蓝绿全流程、切换、回滚与健康检查脚本。
 - **运行层（VPS）**：
   - `/srv/prod/release/web` 存放最新构建产物。
   - `/srv/prod-blue`、`/srv/prod-green` 存放各自版本的产物与运行时数据。
@@ -30,9 +30,9 @@
 - 不重新构建，只复用上一次已存在的产物，确保秒级恢复。
 
 ## Nginx 静态站点结构
-- **主配置**：`nginx/nginx.conf`（全局设置 + `conf.d` 引用）。
-- **HTTP → HTTPS**：`nginx/https-redirect.conf` 在 80 端口统一 301 跳转，保留 ACME 验证路径。
-- **站点 Server**：`nginx/40-site-https.conf`
+- **主配置**：`deploy/nginx/nginx.conf`（全局设置 + `conf.d` 引用）。
+- **HTTP → HTTPS**：`deploy/nginx/https-redirect.conf` 在 80 端口统一 301 跳转，保留 ACME 验证路径。
+- **站点 Server**：`deploy/nginx/40-site-https.conf`
   - 根目录：`/srv/prod/release/web`
   - SPA 回退：`try_files $uri $uri/ /index.html;`
   - 静态资源缓存：`expires 30d` + `Cache-Control: public, immutable`
@@ -41,34 +41,44 @@
 
 ## 目录说明（模板层）
 ```
-nginx/
-  ├─ nginx.conf
-  ├─ mime.types
-  ├─ https-redirect.conf
-  ├─ 40-site-https.conf
-  └─ security.conf
-prod-blue/
-  ├─ env/prod-blue.env
-  ├─ conf/.gitkeep
-  └─ compose/.gitkeep
-prod-green/
-  ├─ env/prod-green.env
-  ├─ conf/.gitkeep
-  └─ compose/.gitkeep
-env/
-  ├─ prod.env
-  ├─ prod-blue.env
-  ├─ prod-green.env
-  ├─ staging.env
-  ├─ test.env
-  └─ local.env.example
-sh/
-  ├─ 01.sh
-  ├─ rollback_web.sh
-  ├─ switch.sh
-  ├─ lockfile_fix.sh
-  ├─ verify_template_purity.sh
-  └─ auto-health-cron.sh
+deploy/
+  ├─ nginx/
+  │  ├─ nginx.conf
+  │  ├─ mime.types
+  │  ├─ https-redirect.conf
+  │  ├─ 40-site-https.conf
+  │  └─ security.conf
+  ├─ prod-blue-template/
+  │  ├─ env/prod-blue.env
+  │  ├─ release/.gitkeep
+  │  ├─ source/.gitkeep
+  │  ├─ conf/.gitkeep
+  │  ├─ compose/docker-compose.yml
+  │  └─ scripts/.gitkeep
+  ├─ prod-green-template/
+  │  ├─ env/prod-green.env
+  │  ├─ release/.gitkeep
+  │  ├─ source/.gitkeep
+  │  ├─ conf/.gitkeep
+  │  ├─ compose/docker-compose.yml
+  │  └─ scripts/.gitkeep
+  └─ prod-template/
+     ├─ env/
+     │  ├─ prod.env
+     │  ├─ prod-blue.env
+     │  ├─ prod-green.env
+     │  ├─ staging.env
+     │  ├─ test.env
+     │  └─ local.env.example
+     ├─ compose/.gitkeep
+     ├─ conf/.gitkeep
+     └─ scripts/
+        ├─ 01.sh
+        ├─ rollback_web.sh
+        ├─ switch.sh
+        ├─ lockfile_fix.sh
+        ├─ verify_template_purity.sh
+        └─ auto-health-cron.sh
 ```
 
 ## 架构图（逻辑）

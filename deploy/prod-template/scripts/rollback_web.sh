@@ -2,6 +2,7 @@
 set -e
 
 ACTIVE=$(cat /srv/monitor/active_env.json)
+NGINX_TEMPLATE=/srv/srv/deploy/nginx
 
 if [ "$ACTIVE" = "blue" ]; then
   ROLLBACK="green"
@@ -12,8 +13,8 @@ fi
 echo "➡ 当前在线：$ACTIVE"
 echo "➡ 回滚至：$ROLLBACK"
 
-ln -sfn /srv/srv/nginx/upstream-$ROLLBACK.conf /srv/srv/nginx/upstream-active.conf
-cp /srv/srv/nginx/upstream-active.conf /etc/nginx/conf.d/upstream-active.conf
+ln -sfn $NGINX_TEMPLATE/upstream-$ROLLBACK.conf $NGINX_TEMPLATE/upstream-active.conf
+cp $NGINX_TEMPLATE/upstream-active.conf /etc/nginx/conf.d/upstream-active.conf
 
 nginx -t && systemctl reload nginx
 
