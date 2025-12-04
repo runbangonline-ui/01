@@ -3,6 +3,14 @@ const jwtAuth = require("./middleware/jwtAuth");
 const passport = require("passport");
 const ssoRouter = require("./auth/sso");
 
+process.on("unhandledRejection", (err) => {
+  console.error("Unhandled Rejection:", err);
+});
+
+process.on("uncaughtException", (err) => {
+  console.error("Uncaught Exception:", err);
+});
+
 const app = express();
 app.use(express.json());
 app.use(passport.initialize());
