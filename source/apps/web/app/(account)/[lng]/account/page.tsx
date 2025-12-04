@@ -1,9 +1,9 @@
-import { Card } from "../../components/ui/Card";
-import { Section } from "../../components/ui/Section";
-import { Button } from "../../components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Section } from "@/components/ui/Section";
+import { Button } from "@/components/ui/Button";
 import { AccountLoginPanel } from "./AccountLoginPanel";
-import { getDictionary } from "../../i18n/getDictionary";
-import { resolveLocale, type Locale } from "../../i18n/languages";
+import { getDictionary } from "@/i18n/getDictionary";
+import { resolveLocale, type Locale } from "@/i18n/languages";
 
 export default async function AccountPage({
   params,

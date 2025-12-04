@@ -1,7 +1,7 @@
 import "../globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { baseMetadata } from "./seo/siteMetadata";
+import { baseMetadata } from "../seo/siteMetadata";
 
 export const metadata: Metadata = baseMetadata;
 export const dynamic = "force-dynamic";
