@@ -1,0 +1,6 @@
+version: "3.9"
+services:
+  # TODO: add services for the blue deployment slot
+  placeholder:
+    image: alpine:3.18
+    command: ["sh", "-c", "echo 'define blue services in docker-compose.yml'"]

@@ -1,0 +1,3 @@
+version: "3.9"
+services:
+  # TODO: copy this template and fill services for new production environments

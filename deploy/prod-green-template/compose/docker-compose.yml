@@ -1,0 +1,6 @@
+version: "3.9"
+services:
+  # TODO: add services for the green deployment slot
+  placeholder:
+    image: alpine:3.18
+    command: ["sh", "-c", "echo 'define green services in docker-compose.yml'"]
