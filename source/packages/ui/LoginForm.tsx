@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import { useI18n } from "@rbjt/shared/i18n/useI18n";
 
 interface Props {
@@ -21,7 +21,7 @@ export function LoginForm({ title, redirectTo = "/" }: Props) {
   const [role, setRole] = useState("admin");
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = (event: any) => {
     event.preventDefault();
     setSubmitting(true);
     localStorage.setItem("rbjt-role", role);
@@ -42,7 +42,7 @@ export function LoginForm({ title, redirectTo = "/" }: Props) {
             placeholder="you@example.com"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e: any) => setEmail(e.target.value)}
           />
         </label>
 
@@ -53,13 +53,13 @@ export function LoginForm({ title, redirectTo = "/" }: Props) {
             placeholder="••••••••"
             required
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e: any) => setPassword(e.target.value)}
           />
         </label>
 
         <label className="form__field">
           <span>{t("role")}</span>
-          <select value={role} onChange={(e) => setRole(e.target.value)}>
+          <select value={role} onChange={(e: any) => setRole(e.target.value)}>
             {roles.map((r) => (
               <option key={r.value} value={r.value}>
                 {r.label}

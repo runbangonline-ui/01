@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { baseMetadata } from "./seo/siteMetadata";
 
 export const metadata: Metadata = baseMetadata;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type NavItem = {
   href: string;

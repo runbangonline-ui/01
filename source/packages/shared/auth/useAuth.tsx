@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-
-export type Role = "root" | "staff" | "admin" | "customer" | string;
+import { Role } from "./types";
 
 interface AuthPayload {
   id: string;

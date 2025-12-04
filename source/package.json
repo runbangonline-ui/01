@@ -15,6 +15,7 @@
     "start:web": "pnpm --filter web start",
 
     "build:all": "pnpm -r build",
+    "build:packages": "pnpm -F \"@rbjt/*\" --parallel build",
     "build:workspace": "pnpm -r --parallel build"
   },
   "devDependencies": {

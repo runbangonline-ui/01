@@ -6,7 +6,12 @@ export const revalidate = 300;
 
 export default async function Page() {
   const t = getDictionary("en");
-  const health = await apiGet("/health", { cache: "force-cache", revalidate });
+  let health: unknown = null;
+  try {
+    health = await apiGet("/health", { cache: "force-cache", revalidate });
+  } catch (error) {
+    health = { status: "unavailable", message: String(error) };
+  }
 
   const organizationSchema = {
     "@context": "https://schema.org",
