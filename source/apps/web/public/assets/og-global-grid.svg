@@ -5,5 +5,5 @@
   <circle cx="900" cy="315" r="220" stroke="#38bdf8" stroke-width="2" fill="none" opacity="0.6" />
   <circle cx="900" cy="315" r="160" stroke="#6366f1" stroke-width="1" fill="none" opacity="0.4" />
   <circle cx="900" cy="315" r="100" stroke="#14b8a6" stroke-width="1" fill="none" opacity="0.4" />
-  <text x="50" y="260" fill="#94a3b8" font-size="20">50+ locales • auto language detection • AI sourcing</text>
+  <text x="50" y="260" fill="#94a3b8" font-size="20">50+ locales • auto language detection • smart sourcing</text>
 </svg>
