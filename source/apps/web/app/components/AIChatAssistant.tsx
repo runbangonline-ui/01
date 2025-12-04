@@ -5,9 +5,9 @@ import type { Dictionary } from "../i18n/getDictionary";
 import type { Locale } from "../i18n/languages";
 
 // ✅ 修复关键错误：从 types 引用 AgentId
-import type { AgentId } from "@/lib/ai/types";
+import type { AgentId } from "../lib/ai/types";
 // 若需要 AGENTS，也只从 agents 引用，不从这里拿类型
-import { AGENTS } from "@/lib/ai/agents";
+import { AGENTS } from "../lib/ai/agents";
 
 type Message = {
   role: "user" | "assistant";
