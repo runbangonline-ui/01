@@ -13,12 +13,12 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 关键修改：不使用 pnpm 缓存（setup-node 就不会调用 pnpm）
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 18
-          cache: 'npm'   # ← ← ← ⚠️ 这里必须是 npm，不能是 pnpm
+          # ❗ 不启用任何缓存（避免锁文件检查）
+          cache: ''
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
