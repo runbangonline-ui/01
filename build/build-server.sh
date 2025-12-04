@@ -1,18 +1,36 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -e
 
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-ARTIFACT_DIR="${REPO_ROOT}/build/artifacts"
+echo "=============================================="
+echo " RBJT Global – Build Server Script (v1.0)"
+echo "=============================================="
 
-echo "Preparing build artifacts directory at ${ARTIFACT_DIR}"
-mkdir -p "${ARTIFACT_DIR}"
+ROOT=$(pwd)
 
-if command -v pnpm >/dev/null 2>&1; then
-  echo "pnpm detected; install and build workspace packages"
-  (cd "${REPO_ROOT}/source" && pnpm install && pnpm build)
-else
-  echo "pnpm is not installed on this runner; skipping workspace build."
-fi
+echo "➡ 安装依赖..."
+pnpm install --frozen-lockfile
 
-echo "Collecting placeholder artifacts"
-find "${ARTIFACT_DIR}" -maxdepth 2 -type f -print
+echo "➡ 构建所有 workspace..."
+pnpm -r build
+
+echo "➡ 打包 Web 前端 Next.js 静态文件..."
+cd source/apps/web
+pnpm build
+cd $ROOT
+
+echo "➡ 复制构建产物到 build/artifacts..."
+rm -rf build/artifacts
+mkdir -p build/artifacts/web
+
+cp -r source/apps/web/out/* build/artifacts/web/
+
+echo "➡ 生成 artifacts.json..."
+cat <<EOF > build/artifacts/artifacts.json
+{
+  "version": "$(date +%Y%m%d%H%M%S)",
+  "buildTime": "$(date)",
+  "web": "out/"
+}
+EOF
+
+echo "✔ 构建完成，可上传至 VPS"
