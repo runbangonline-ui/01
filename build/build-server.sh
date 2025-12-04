@@ -2,28 +2,34 @@
 set -euo pipefail
 
 echo "=============================================="
-echo " RBJT Global – Build Server Script (v2.0)"
+echo " RBJT Global – Build Server Script (v2.1)"
 echo " 模板层打包（CI 不构建前端）"
 echo "=============================================="
 
 BUILD_DIR="build/artifacts"
 
-# 清理旧构建
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 
-echo "➡ 复制模板目录到 artifacts..."
+copy_if_exists() {
+  local DIR=$1
+  if [ -d "$DIR" ]; then
+    echo "➡ 复制目录: $DIR"
+    rsync -av "$DIR" "$BUILD_DIR"/
+  else
+    echo "⚠️ 跳过（不存在）: $DIR"
+  fi
+}
 
-# 必须存在的目录
-rsync -av source "$BUILD_DIR"/
-rsync -av nginx "$BUILD_DIR"/
-rsync -av prod-blue "$BUILD_DIR"/
-rsync -av prod-green "$BUILD_DIR"/
-rsync -av env "$BUILD_DIR"/
-rsync -av sh "$BUILD_DIR"/
+echo "➡ 扫描并复制模板目录..."
 
-echo "➡ 模板复制完成（CI 未构建前端，由 VPS 构建 Blue-Green）"
+copy_if_exists source
+copy_if_exists nginx
+copy_if_exists prod-blue
+copy_if_exists prod-green
+copy_if_exists env
+copy_if_exists sh
 
 echo "=============================================="
-echo " Build server script finished."
+echo "✔ 模板打包完成（CI 不构建 APP，由 VPS 构建 Blue-Green）"
 echo "=============================================="
