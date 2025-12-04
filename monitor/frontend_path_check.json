@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "message": "未发现包含 'frontend' 的遗留路径引用",
+  "checked_paths": [
+    "./sh",
+    "./source",
+    "./prod-blue",
+    "./prod-green"
+  ],
+  "issues": []
+}
