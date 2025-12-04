@@ -6,16 +6,15 @@ import { resolveLocale, type Locale } from "../../../i18n/languages";
 export default async function ProductDetailPage({
   params,
 }: {
-  params: Promise<{ lng: string; id: string }>;
+  params: { lng: string; id: string };
 }) {
-  const resolvedParams = await params;
-  const lng: Locale = resolveLocale(resolvedParams?.lng);
+  const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="text-2xl font-semibold mb-2">
-        {dict.page_product_detail_title.replace("{id}", resolvedParams.id)}
+        {dict.page_product_detail_title.replace("{id}", params.id)}
       </h1>
       <p className="text-sm text-slate-600">{dict.page_product_detail_desc.replace("{lng}", lng)}</p>
       <p className="mt-4 text-sm text-slate-500">{dict.hero_title}</p>

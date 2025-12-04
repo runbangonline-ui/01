@@ -28,10 +28,9 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lng: string }>;
+  params: { lng: string };
 }): Promise<Metadata> {
-  const resolvedParams = await params;
-  const lng: Locale = resolveLocale(resolvedParams?.lng);
+  const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
 
   const title = dict.hero_title ?? `RBJT Global (${lng})`;
@@ -68,10 +67,9 @@ export default async function LocaleLayout({
   params,
 }: {
   children: ReactNode;
-  params: Promise<{ lng: string }>;
+  params: { lng: string };
 }) {
-  const resolvedParams = await params;
-  const lng: Locale = resolveLocale(resolvedParams?.lng);
+  const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
 
   return (

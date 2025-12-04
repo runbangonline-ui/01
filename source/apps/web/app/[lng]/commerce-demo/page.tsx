@@ -7,10 +7,9 @@ import { ButtonLink } from "../../components/ui/Button";
 export default async function CommerceDemoPage({
   params,
 }: {
-  params: Promise<{ lng: string }>;
+  params: { lng: string };
 }) {
-  const resolvedParams = await params;
-  const lng: Locale = resolveLocale(resolvedParams?.lng);
+  const lng: Locale = resolveLocale(params?.lng);
   const products = (await CommerceAPI.products()).products || [];
 
   return (

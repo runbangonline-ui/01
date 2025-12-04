@@ -10,10 +10,9 @@ import { Button, ButtonLink } from "../components/ui/Button";
 export default async function HomePage({
   params,
 }: {
-  params: Promise<{ lng: string }>;
+  params: { lng: string };
 }) {
-  const resolvedParams = await params;
-  const lng: Locale = resolveLocale(resolvedParams?.lng);
+  const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
 
   const experienceTracks = dict.home_experience_tracks ?? [];
