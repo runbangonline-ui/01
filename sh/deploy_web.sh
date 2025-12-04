@@ -5,7 +5,7 @@
 #   bash /srv/srv/sh/deploy_web.sh
 #
 # 功能：
-#   1) 使用 /srv/srv/source/frontend/apps/web 代码构建静态站点
+#   1) 使用 /srv/srv/source/apps/web 代码构建静态站点
 #   2) 自动选择 blue/green 中“未在线”的那个环境作为发布目标
 #   3) 将静态文件同步到 /srv/prod-*/release/web
 #   4) 同步 env 到目标环境 env/
@@ -20,9 +20,9 @@ echo "=============================================="
 
 # ==================== 源代码 & 版本信息 ====================
 REPO_ROOT="/srv/srv"
-FRONTEND_APP_DIR="$REPO_ROOT/source/frontend/apps/web"
+WEB_APP_DIR="$REPO_ROOT/source/apps/web"
 BUILD_CMD="pnpm install && pnpm run build:static"
-BUILD_OUTPUT_DIR="$FRONTEND_APP_DIR/out"
+BUILD_OUTPUT_DIR="$WEB_APP_DIR/out"
 
 # ==================== 运行层目录 ====================
 RUNTIME_ROOT="/srv"
@@ -35,8 +35,8 @@ ENV_TEMPLATE_DIR="$REPO_ROOT/env"  # env 模板源头
 HEALTH_URL="https://rbjtglobal.com"
 
 # ---------- 0. 基础检查 ----------
-if [ ! -d "$FRONTEND_APP_DIR" ]; then
-  echo "❌ 找不到前端应用目录：$FRONTEND_APP_DIR"
+if [ ! -d "$WEB_APP_DIR" ]; then
+  echo "❌ 找不到前端应用目录：$WEB_APP_DIR"
   exit 1
 fi
 
@@ -50,8 +50,8 @@ if [ ! -L "$RUNTIME_ROOT/env" ]; then
 fi
 
 # ---------- 1. 构建静态站点 ----------
-echo "➡ 使用源码目录：$FRONTEND_APP_DIR"
-cd "$FRONTEND_APP_DIR"
+echo "➡ 使用源码目录：$WEB_APP_DIR"
+cd "$WEB_APP_DIR"
 
 echo "➡ 执行构建命令：$BUILD_CMD"
 eval "$BUILD_CMD"
@@ -83,7 +83,6 @@ else
   TARGET_ENV_NAME="blue"
 fi
 
-TARGET_WEB_DIR="$TARGET_ENV_DIR/$TARGET_SUBDIR"
 TARGET_ENV_ENV_DIR="$TARGET_ENV_DIR/env"
 
 echo "➡ 本次发布目标环境：$TARGET_ENV_NAME ($TARGET_ENV_DIR)"
@@ -99,9 +98,10 @@ else
 fi
 
 # ---------- 4. 同步静态文件 ----------
-echo "➡ 同步静态文件到：$TARGET_WEB_DIR ..."
-rsync -av --delete "$BUILD_OUTPUT_DIR"/ "$TARGET_WEB_DIR"/
-echo "✔ 静态文件同步完成"
+echo "➡ 同步静态文件软链接到蓝绿环境 ..."
+ln -sfn "$BUILD_OUTPUT_DIR" "$BLUE_DIR/$TARGET_SUBDIR"
+ln -sfn "$BUILD_OUTPUT_DIR" "$GREEN_DIR/$TARGET_SUBDIR"
+echo "✔ release/web 已指向：$BUILD_OUTPUT_DIR"
 
 # ---------- 5. 切换 /srv/prod -> 新环境 ----------
 echo "➡ 切换 /srv/prod -> $TARGET_ENV_DIR"

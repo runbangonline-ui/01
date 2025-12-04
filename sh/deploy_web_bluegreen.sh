@@ -5,6 +5,7 @@ BLUE="/srv/prod-blue"
 GREEN="/srv/prod-green"
 PROD_LINK="/srv/prod"
 TMP_DIR="/srv/tmp/web_build"
+CANONICAL_OUT="/srv/srv/source/apps/web/out"
 
 MONITOR_DIR="/srv/monitor"
 mkdir -p "$MONITOR_DIR"
@@ -42,17 +43,10 @@ echo -e "${YELLOW_COLOR}部署目标新环境：${TARGET}${RESET}\n"
 
 
 # ------------------------------------------------------------------------------
-# 2) 确定目标目录路径
+# 2) 准备统一构建输出
 # ------------------------------------------------------------------------------
-if [[ "$TARGET" == "blue" ]]; then
-    TARGET_DIR="$BLUE/release/web"
-else
-    TARGET_DIR="$GREEN/release/web"
-fi
-
-echo -e "${BLUE_COLOR}清空旧产物 → $TARGET_DIR${RESET}"
-rm -rf "$TARGET_DIR/*"
-mkdir -p "$TARGET_DIR"
+echo -e "${BLUE_COLOR}准备统一构建产物目录：$CANONICAL_OUT${RESET}"
+mkdir -p "$CANONICAL_OUT"
 
 
 # ------------------------------------------------------------------------------
@@ -63,8 +57,14 @@ if [ ! -d "$TMP_DIR" ]; then
     exit 1
 fi
 
-echo -e "${BLUE_COLOR}复制新前端构建产物 ...${RESET}"
-cp -a "$TMP_DIR/." "$TARGET_DIR/"
+echo -e "${BLUE_COLOR}复制新前端构建产物到统一输出 ...${RESET}"
+rm -rf "$CANONICAL_OUT"/*
+cp -a "$TMP_DIR/." "$CANONICAL_OUT/"
+
+echo -e "${BLUE_COLOR}刷新蓝绿 release/web 软链接 ...${RESET}"
+mkdir -p "$BLUE/release" "$GREEN/release"
+ln -sfn "$CANONICAL_OUT" "$BLUE/release/web"
+ln -sfn "$CANONICAL_OUT" "$GREEN/release/web"
 
 
 # ------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-# frontend/admin
+# apps/admin
 
 RBJT Global B2B 客户后台（客户登录后进入的管理中心）。
 - 客户管理自己的订单 / 发票 / 地址

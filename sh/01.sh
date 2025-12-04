@@ -22,8 +22,8 @@ NGX_CONF_D="$NGX_SYS/conf.d"
 NGX_SNIPPETS="$NGX_SYS/snippets"
 
 # 源代码：外置代码目录（你现在实际用的）
-FRONTEND_APP_DIR="$SRC/source/frontend/apps/web"
-BUILD_OUTPUT_DIR="$FRONTEND_APP_DIR/out"
+WEB_APP_DIR="$SRC/source/apps/web"
+BUILD_OUTPUT_DIR="$WEB_APP_DIR/out"
 
 # env 模板源（Git 仓库里的 env）
 ENV_TEMPLATE_DIR="$SRC/env"
@@ -34,7 +34,7 @@ NGX_SRC_DIR="$SRC/nginx"
 HEALTH_URL="https://rbjtglobal.com"
 
 echo "➡ 源码目录: $SRC"
-echo "➡ 前端应用目录: $FRONTEND_APP_DIR"
+echo "➡ Web 应用目录: $WEB_APP_DIR"
 echo "➡ Nginx 源目录: $NGX_SRC_DIR"
 echo
 
@@ -55,14 +55,14 @@ fi
 echo "✔ 运行目录结构就绪"
 echo
 
-# 1) 构建前端静态文件（使用 /srv/srv/source/frontend/apps/web）
+# 1) 构建前端静态文件（使用 /srv/srv/source/apps/web）
 echo "➡ 使用外置源码构建前端（Next.js 静态导出）..."
-if [ ! -d "$FRONTEND_APP_DIR" ]; then
-  echo "❌ 找不到前端应用目录：$FRONTEND_APP_DIR"
+if [ ! -d "$WEB_APP_DIR" ]; then
+  echo "❌ 找不到前端应用目录：$WEB_APP_DIR"
   exit 1
 fi
 
-cd "$FRONTEND_APP_DIR"
+cd "$WEB_APP_DIR"
 
 if command -v pnpm >/dev/null 2>&1; then
   echo "➡ 检测到 pnpm，使用 pnpm 构建 ..."
@@ -113,17 +113,17 @@ else
   TARGET_ENV_NAME="BLUE"
 fi
 
-TARGET_WEB_DIR="$TARGET_ENV_DIR/release/web"
 TARGET_CURRENT_DIR="$TARGET_ENV_DIR/current"
 
 echo "➡ 本次将发布到环境：$TARGET_ENV_NAME ($TARGET_ENV_DIR)"
-mkdir -p "$TARGET_WEB_DIR" "$TARGET_CURRENT_DIR"
+mkdir -p "$TARGET_ENV_DIR/release" "$TARGET_CURRENT_DIR"
 echo
 
-# 4) 同步静态产物到目标环境的 release/web
-echo "➡ 同步静态前端文件到：$TARGET_WEB_DIR ..."
-rsync -av --delete "$BUILD_OUTPUT_DIR"/ "$TARGET_WEB_DIR"/
-echo "✔ 静态前端同步完成"
+# 4) 将 release/web 软链接指向统一的构建产物
+echo "➡ 更新蓝绿环境静态产物软链接 ..."
+ln -sfn "$BUILD_OUTPUT_DIR" "$PROD_BLUE/release/web"
+ln -sfn "$BUILD_OUTPUT_DIR" "$PROD_GREEN/release/web"
+echo "✔ release/web 已指向：$BUILD_OUTPUT_DIR"
 echo
 
 # 5) 写入版本号（蓝 & 绿 都写同一版本号，方便回溯）

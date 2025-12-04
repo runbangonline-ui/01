@@ -3,9 +3,9 @@ version: "3.9"
 services:
   web:
     build:
-      # 构建上下文必须是整个 frontend，否则无法访问 shared
-      context: ../../source/frontend
-      dockerfile: web/Dockerfile
+      # 构建上下文必须是整个 source（包含 apps 与 packages）
+      context: ../../source
+      dockerfile: apps/web/Dockerfile
     container_name: ${ENV_NAME}-web
     ports:
       - "${WEB_PORT}:3000"
@@ -14,5 +14,5 @@ services:
       - ../env/${ENV_NAME}.env
 
     volumes:
-      # 挂载整个 frontend（包含 web + shared）
-      - ../../source/frontend:/app/frontend
+      # 挂载整个 source（apps + packages）
+      - ../../source:/app/source

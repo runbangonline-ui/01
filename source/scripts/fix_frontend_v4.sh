@@ -1,34 +1,27 @@
 #!/bin/bash
 set -e
 
-FR="/srv/repo/source/frontend"
+FR="/srv/repo/source"
 
-echo "== RBJT Frontend v4 Final Fix =="
+echo "== RBJT Web workspace v4 Final Fix =="
 
-cd $FR
-pnpm add -D tailwindcss@latest @tailwindcss/postcss@latest postcss@latest
-
-APPS=("web" "admin" "home" "root" "H5")
-
-for APP in "${APPS[@]}"; do
-  APP_PATH="$FR/apps/$APP"
-
-  echo "Fixing $APP..."
-
-  cat > "$APP_PATH/tailwind.config.js" <<'EOF'
+tailwind_content() {
+  cat <<'TPL'
 export default {
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
-    "../shared/**/*.{js,ts,jsx,tsx}",
+    "../../packages/shared/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {},
   },
   plugins: [],
 };
-EOF
+TPL
+}
 
-  cat > "$APP_PATH/postcss.config.js" <<'EOF'
+postcss_config() {
+  cat <<'TPL'
 import { tailwindcss } from "@tailwindcss/postcss";
 
 export default {
@@ -36,26 +29,23 @@ export default {
     tailwindcss: {},
   },
 };
-EOF
+TPL
+}
 
-  sed -i '/"compilerOptions": {/a\    "baseUrl": ".", "paths": { "@shared/*": ["../shared/*"] },' "$APP_PATH/tsconfig.json" || true
+APPS=("web" "admin" "home" "root" "H5")
+
+for APP in "${APPS[@]}"; do
+  APP_PATH="$FR/apps/$APP"
+
+  echo "Fixing $APP ..."
+
+  mkdir -p "$APP_PATH"
+  tailwind_content > "$APP_PATH/tailwind.config.js"
+  postcss_config > "$APP_PATH/postcss.config.js"
+
+  sed -i '/"compilerOptions": {/a\    "baseUrl": ".", "paths": { "@shared/*": ["../../packages/shared/*"] },' "$APP_PATH/tsconfig.json" || true
+
 done
 
-cat > "$FR/apps/web/components/ClientWrappers.tsx" <<'EOF'
-"use client";
-
-import dynamic from "next/dynamic";
-
-export const LazyWeChatServiceWidget = dynamic(
-  () => import("./WeChatServiceWidget").then((m) => m.WeChatServiceWidget),
-  { ssr: false }
-);
-
-export const LazyAIAssistantLauncher = dynamic(
-  () => import("./AIAssistantLauncher").then((m) => m.AIAssistantLauncher),
-  { ssr: false }
-);
-EOF
-
-echo "== All frontends patched =="
+echo "== All apps patched =="
 echo "Now run: cd $FR && pnpm --filter web run build"

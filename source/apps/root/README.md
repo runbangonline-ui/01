@@ -1,4 +1,4 @@
-# frontend/root
+# apps/root
 
 RBJT Global 超级管理员后台（Platform Owner Console）。
 - 管理整个平台的配置与权限

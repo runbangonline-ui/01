@@ -6,7 +6,7 @@ RUN corepack enable && corepack prepare pnpm@9.0.0 --activate
 
 WORKDIR /app
 
-# IMPORTANT: build context must be /srv/repo/source/frontend
+# IMPORTANT: build context must be /srv/repo/source
 COPY . .
 
 # Install all workspace dependencies (root + apps + packages)
