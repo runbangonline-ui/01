@@ -1,41 +1,24 @@
-#!/bin/bash
-# ============================================================
-# RBJT Global — rollback_web.sh
-# 回滚到上一个成功的蓝绿环境
-# ============================================================
+#!/usr/bin/env bash
+set -e
 
-set -euo pipefail
+ACTIVE=$(cat /srv/monitor/active_env.json)
 
-BLUE="/srv/prod-blue"
-GREEN="/srv/prod-green"
-PROD="/srv/prod"
-
-echo "==============================================="
-echo "    RBJT Global — Web Rollback"
-echo "==============================================="
-
-if [[ ! -L "$PROD" ]]; then
-  echo "❌ /srv/prod 不是软连接，无法回滚"
-  exit 1
-fi
-
-CURRENT=$(readlink -f "$PROD")
-
-echo "当前环境：$CURRENT"
-echo
-
-if [[ "$CURRENT" == "$BLUE" ]]; then
-  echo "➡ 回滚到 GREEN"
-  ln -sfn "$GREEN" "$PROD"
+if [ "$ACTIVE" = "blue" ]; then
+  ROLLBACK="green"
 else
-  echo "➡ 回滚到 BLUE"
-  ln -sfn "$BLUE" "$PROD"
+  ROLLBACK="blue"
 fi
 
-echo "➡ 重新加载 Nginx ..."
-nginx -t
-systemctl reload nginx
+echo "➡ 当前在线：$ACTIVE"
+echo "➡ 回滚至：$ROLLBACK"
 
-echo "==============================================="
-echo "🎉 回滚完成！当前环境：$(readlink -f /srv/prod)"
-echo "==============================================="
+ln -sfn /srv/srv/nginx/upstream-$ROLLBACK.conf /srv/srv/nginx/upstream-active.conf
+cp /srv/srv/nginx/upstream-active.conf /etc/nginx/conf.d/upstream-active.conf
+
+nginx -t && systemctl reload nginx
+
+echo "$ROLLBACK" > /srv/monitor/active_env.json
+
+echo "===================================="
+echo " ✔ 回滚成功 → 当前在线环境：$ROLLBACK"
+echo "===================================="
