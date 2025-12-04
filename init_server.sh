@@ -6,7 +6,7 @@ echo " RBJT Global – Server Init Script (v1.0)"
 echo "=============================================="
 
 BASE=/srv
-TEMPLATE=/srv/srv
+TEMPLATE=/srv/srv/deploy
 
 mkdir -p $BASE/prod-blue
 mkdir -p $BASE/prod-green
@@ -23,7 +23,7 @@ mkdir -p /etc/nginx/conf.d
 rsync -av $TEMPLATE/nginx/ /etc/nginx/
 
 echo "➡ 设定 upstream 为 Blue（默认上线 Blue）"
-ln -sfn /srv/srv/nginx/upstream-blue.conf /srv/srv/nginx/upstream-active.conf
+ln -sfn $TEMPLATE/nginx/upstream-blue.conf $TEMPLATE/nginx/upstream-active.conf
 
 echo "➡ 测试并重启 Nginx..."
 nginx -t && systemctl reload nginx

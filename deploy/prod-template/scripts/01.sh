@@ -6,7 +6,8 @@ echo " RBJT Global — Blue-Green Deploy (v11)"
 echo "=============================================="
 
 BASE=/srv
-TEMPLATE=/srv/srv
+REPO_ROOT=/srv/srv
+DEPLOY_ROOT=$REPO_ROOT/deploy
 ACTIVE=$(cat /srv/monitor/active_env.json)
 
 if [ "$ACTIVE" = "blue" ]; then
@@ -24,13 +25,13 @@ rm -rf $TARGET_DIR
 mkdir -p $TARGET_DIR
 
 echo "➡ 同步模板..."
-rsync -a --delete $TEMPLATE/prod-template/ $TARGET_DIR/
+rsync -a --delete $DEPLOY_ROOT/prod-template/ $TARGET_DIR/
 
 echo "➡ 复制 source 代码..."
-rsync -a $TEMPLATE/source/ $TARGET_DIR/source/
+rsync -a $REPO_ROOT/source/ $TARGET_DIR/source/
 
 echo "➡ 复制 env..."
-cp $TEMPLATE/env/prod-$TARGET.env $TARGET_DIR/env/.env
+cp $DEPLOY_ROOT/prod-template/env/prod-$TARGET.env $TARGET_DIR/env/.env
 
 echo "➡ 开始构建前端..."
 cd $TARGET_DIR/source/apps/web

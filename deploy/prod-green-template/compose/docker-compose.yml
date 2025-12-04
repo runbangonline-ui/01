@@ -1,0 +1,9 @@
+# Placeholder docker-compose for green environment.
+# Populate with service definitions during deployment.
+version: '3.8'
+services:
+  app:
+    image: your-image:tag
+    environment:
+      - NODE_ENV=production
+    restart: always
