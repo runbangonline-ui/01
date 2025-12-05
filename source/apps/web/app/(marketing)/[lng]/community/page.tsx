@@ -1,8 +1,6 @@
 import { getDictionary } from "@/i18n/getDictionary";
 import { resolveLocale, staticLocaleParams, type Locale } from "@/i18n/languages";
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return staticLocaleParams;
 }

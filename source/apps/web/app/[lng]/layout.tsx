@@ -17,10 +17,6 @@ import {
   siteMetadataBase
 } from "../seo/siteMetadata";
 
-// 禁止动态参数
-export const dynamicParams = false;
-export const dynamic = "force-static";
-
 // 静态构建多语言页面
 export function generateStaticParams() {
   return supportedLocales.map((lng) => ({ lng }));

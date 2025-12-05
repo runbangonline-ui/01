@@ -8,7 +8,6 @@ import type { Product } from "@/types/product";
 
 const PRODUCTS_PER_SITEMAP = 500;
 
-export const dynamic = "force-static";
 export const revalidate = 900;
 
 function buildAlternateLinks(paths: Record<string, string>) {

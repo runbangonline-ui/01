@@ -1,5 +1,5 @@
 // Updated by Codex – Static Export Compatibility Fix v1.0
-const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL || 'http://localhost:9000/bff';
+const BFF_URL = (process.env.NEXT_PUBLIC_BFF_URL || 'http://localhost:8081').replace(/\/$/, '');
 
 type FetchOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -26,24 +26,24 @@ async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T>
 
 export const CommerceAPI = {
   register: (email: string, password: string) =>
-    apiFetch('/api/auth/register', { method: 'POST', body: { email, password } }),
+    apiFetch('/auth/register', { method: 'POST', body: { email, password } }),
   login: (email: string, password: string) =>
-    apiFetch<{ token: string; user: { id: number; email: string } }>('/api/auth/login', {
+    apiFetch<{ token: string; user: { id: number; email: string } }>('/auth/login', {
       method: 'POST',
       body: { email, password }
     }),
-  products: () => apiFetch<{ products: any[] }>('/api/products'),
-  productDetail: (id: number) => apiFetch(`/api/products/${id}`),
-  cart: (token: string) => apiFetch('/api/cart', { token }),
+  products: () => apiFetch<{ products: any[] }>('/products'),
+  productDetail: (id: number) => apiFetch(`/products/${id}`),
+  cart: (token: string) => apiFetch('/cart', { token }),
   addToCart: (token: string, productId: number, quantity = 1) =>
-    apiFetch('/api/cart/add', { method: 'POST', body: { productId, quantity }, token }),
+    apiFetch('/cart/add', { method: 'POST', body: { productId, quantity }, token }),
   updateCart: (token: string, id: number, quantity: number) =>
-    apiFetch(`/api/cart/${id}`, { method: 'PUT', body: { quantity }, token }),
-  removeCart: (token: string, id: number) => apiFetch(`/api/cart/${id}`, { method: 'DELETE', token }),
-  submitOrder: (token: string) => apiFetch('/api/order/submit', { method: 'POST', token }),
+    apiFetch(`/cart/${id}`, { method: 'PUT', body: { quantity }, token }),
+  removeCart: (token: string, id: number) => apiFetch(`/cart/${id}`, { method: 'DELETE', token }),
+  submitOrder: (token: string) => apiFetch('/order/submit', { method: 'POST', token }),
   pay: (token: string, orderId: number) =>
-    apiFetch('/api/payment/pay', { method: 'POST', body: { orderId }, token }),
-  orderDetail: (token: string, orderId: number) => apiFetch(`/api/order/${orderId}`, { token })
+    apiFetch('/payment/pay', { method: 'POST', body: { orderId }, token }),
+  orderDetail: (token: string, orderId: number) => apiFetch(`/order/${orderId}`, { token })
 };
 
 export type CommerceOrder = {
