@@ -1,5 +1,5 @@
 export {
   default,
   generateMetadata,
-  generateStaticParams,
+  dynamic,
 } from "../../[lng]/layout";

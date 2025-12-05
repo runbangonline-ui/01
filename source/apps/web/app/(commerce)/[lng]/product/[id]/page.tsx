@@ -5,14 +5,14 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import { buildAbsoluteUrl } from "@/app/seo/siteMetadata";
-import { getProductDetail, listProducts } from "@/lib/server/product-api";
+import { getProductDetail } from "@/lib/server/product-api";
 import { formatPrice } from "@/lib/utils";
 import { getDictionary } from "@/i18n/getDictionary";
-import { resolveLocale, supportedLocales, type Locale } from "@/i18n/languages";
+import { resolveLocale, type Locale } from "@/i18n/languages";
 
 const PRODUCT_IMAGE_FALLBACK = "/product-placeholder.svg";
 
-export const revalidate = 180;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -42,18 +42,6 @@ export async function generateMetadata({
       languages: alternates,
     },
   };
-}
-
-export async function generateStaticParams() {
-  const products = await listProducts();
-  const slugs = products
-    .map((product) => product.slug || String(product.id))
-    .filter(Boolean)
-    .slice(0, 50);
-
-  const slugList = slugs.length > 0 ? slugs : ["sample-product"];
-
-  return supportedLocales.flatMap((lng) => slugList.map((id) => ({ lng, id })));
 }
 
 export default async function ProductDetailPage({

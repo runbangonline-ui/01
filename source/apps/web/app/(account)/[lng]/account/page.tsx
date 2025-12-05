@@ -3,11 +3,9 @@ import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { AccountLoginPanel } from "./AccountLoginPanel";
 import { getDictionary } from "@/i18n/getDictionary";
-import { resolveLocale, staticLocaleParams, type Locale } from "@/i18n/languages";
+import { resolveLocale, type Locale } from "@/i18n/languages";
 
-export function generateStaticParams() {
-  return staticLocaleParams;
-}
+export const dynamic = "force-dynamic";
 
 export default async function AccountPage({
   params,

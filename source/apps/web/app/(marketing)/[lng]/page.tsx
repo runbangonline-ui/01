@@ -1,5 +1,5 @@
 import { getDictionary } from "@/i18n/getDictionary";
-import { resolveLocale, staticLocaleParams, type Locale } from "@/i18n/languages";
+import { resolveLocale, type Locale } from "@/i18n/languages";
 import { Hero } from "@/components/Hero";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
@@ -7,9 +7,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 
 // EN: Locale-specific homepage using dictionary.
 // ZH: 使用语言字典渲染的多语言首页。
-export function generateStaticParams() {
-  return staticLocaleParams;
-}
+export const dynamic = "force-dynamic";
 
 export default async function HomePage({
   params,
