@@ -8,7 +8,7 @@ import type { Product } from "@/types/product";
 
 const PRODUCTS_PER_SITEMAP = 500;
 
-export const revalidate = 900;
+export const dynamic = "force-dynamic";
 
 function buildAlternateLinks(paths: Record<string, string>) {
   const entries = Object.entries(paths)

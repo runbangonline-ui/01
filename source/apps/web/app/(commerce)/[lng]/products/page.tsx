@@ -1,15 +1,11 @@
 import { listProducts } from "@/lib/server/product-api";
 import { formatPrice } from "@/lib/utils";
 import { getDictionary } from "@/i18n/getDictionary";
-import { resolveLocale, supportedLocales, type Locale } from "@/i18n/languages";
+import { resolveLocale, type Locale } from "@/i18n/languages";
 
 const PRODUCT_IMAGE_FALLBACK = "/product-placeholder.svg";
 
-export const revalidate = 180;
-
-export function generateStaticParams() {
-  return supportedLocales.map((lng) => ({ lng }));
-}
+export const dynamic = "force-dynamic";
 
 export default async function ProductsPage({
   params,

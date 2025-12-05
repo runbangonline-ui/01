@@ -9,7 +9,7 @@ import { ClientErrorBoundary } from "../components/ClientErrorBoundary";
 import { MonitoringBeacon } from "../components/MonitoringBeacon";
 
 import { getDictionary } from "../i18n/getDictionary";
-import { resolveLocale, supportedLocales, type Locale } from "../i18n/languages";
+import { resolveLocale, type Locale } from "../i18n/languages";
 
 import {
   baseMetadata,
@@ -17,10 +17,7 @@ import {
   siteMetadataBase
 } from "../seo/siteMetadata";
 
-// 静态构建多语言页面
-export function generateStaticParams() {
-  return supportedLocales.map((lng) => ({ lng }));
-}
+export const dynamic = "force-dynamic";
 
 // 动态生成 metadata
 export async function generateMetadata({
