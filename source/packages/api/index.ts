@@ -15,6 +15,7 @@ export class ApiError extends Error {
 }
 
 function buildUrl(path: string) {
+  if (/^https?:\/\//.test(path)) return path;
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   return `${API_BASE}${normalizedPath}`;
 }

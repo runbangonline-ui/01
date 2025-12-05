@@ -1,40 +1,45 @@
 import type { ProductDetailResponse, ProductResponse } from "@/types/product";
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/$/, "");
-const API_PREFIX = `${API_BASE || ""}/api`;
+const API = (process.env.NEXT_PUBLIC_BFF_URL ?? "").replace(/\/$/, "");
 
-async function fetchApi<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_PREFIX}${path}`, {
-    headers: { Accept: "application/json" },
-    next: { revalidate: 180 },
-  });
+async function fetchJson<T>(path: string): Promise<T> {
+  const res = await fetch(`${API}${path}`, { cache: "no-store" });
 
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
+  if (!res.ok) {
+    throw new Error(`${res.status} ${res.statusText}`);
   }
 
-  return response.json();
+  return res.json();
 }
 
 export async function listProducts(lang?: string): Promise<ProductResponse["data"]> {
-  try {
-    const search = lang ? `?lang=${encodeURIComponent(lang)}` : "";
-    const payload = await fetchApi<ProductResponse>(`/products${search}`);
-    return payload.data;
-  } catch (error) {
-    console.warn(`[product-api] Unable to load product list: ${String(error)}`);
-    return [];
+  const search = lang ? `?lang=${encodeURIComponent(lang)}` : "";
+  const payload = await fetchJson<ProductResponse | ProductResponse["data"]>(
+    `/products${search}`,
+  );
+
+  if (Array.isArray((payload as ProductResponse).data)) {
+    return (payload as ProductResponse).data ?? [];
   }
+
+  return (Array.isArray(payload) ? payload : []) as ProductResponse["data"];
 }
 
-export async function getProductDetail(id: string, lang?: string): Promise<ProductDetailResponse | null> {
-  if (!id) return null;
+export async function getProduct(
+  slug: string,
+  lang?: string,
+): Promise<ProductDetailResponse | null> {
+  if (!slug) return null;
+  const search = lang ? `?lang=${encodeURIComponent(lang)}` : "";
+  const payload = await fetchJson<ProductDetailResponse | { data: ProductDetailResponse }>(
+    `/products/${slug}${search}`,
+  );
 
-  try {
-    const search = lang ? `?lang=${encodeURIComponent(lang)}` : "";
-    return await fetchApi<ProductDetailResponse>(`/products/${encodeURIComponent(id)}${search}`);
-  } catch (error) {
-    console.warn(`[product-api] Unable to load product detail (${id}): ${String(error)}`);
-    return null;
+  if (payload && typeof payload === "object" && "data" in (payload as Record<string, unknown>)) {
+    return (payload as { data: ProductDetailResponse }).data ?? null;
   }
+
+  return (payload as ProductDetailResponse) ?? null;
 }
+
+export const getProductDetail = getProduct;

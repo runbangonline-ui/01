@@ -1,8 +1,6 @@
-export async function GET(request: Request, { params }: { params: { slug: string } }) {
-  const { search } = new URL(request.url);
-  const res = await fetch(process.env.NEXT_PUBLIC_BFF_URL + `/products/${params.slug}${search}`, {
-    cache: "no-store",
-  });
-
+export async function GET(req: Request, { params }: { params: { slug: string } }) {
+  const { search } = new URL(req.url);
+  const apiUrl = process.env.NEXT_PUBLIC_BFF_URL + `/products/${params.slug}${search}`;
+  const res = await fetch(apiUrl, { cache: "no-store" });
   return Response.json(await res.json());
 }

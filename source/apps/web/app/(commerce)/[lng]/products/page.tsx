@@ -1,7 +1,7 @@
+import { listProducts } from "@/lib/server/product-api";
 import { formatPrice } from "@/lib/utils";
 import { getDictionary } from "@/i18n/getDictionary";
 import { resolveLocale, supportedLocales, type Locale } from "@/i18n/languages";
-import type { ProductResponse } from "@/types/product";
 
 const PRODUCT_IMAGE_FALLBACK = "/product-placeholder.svg";
 
@@ -18,10 +18,7 @@ export default async function ProductsPage({
 }) {
   const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
-  const bffBase = (process.env.NEXT_PUBLIC_BFF_URL || "").replace(/\/$/, "");
-  const response = await fetch(`${bffBase}/products?lang=${lng}`, { next: { revalidate: 180 } });
-  const payload = (await response.json()) as ProductResponse;
-  const products = payload.data ?? [];
+  const products = await listProducts(lng);
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-12">
