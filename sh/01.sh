@@ -83,7 +83,25 @@ cp $DEPLOY_ROOT/prod-template/env/prod-$TARGET.env $TARGET_DIR/env/.env
 
 
 #################################################
-# 6. 前端构建（Next.js Export）
+# 6. 数据库迁移 & 初始数据
+#################################################
+echo "➡ 初始化数据库 ..."
+MYSQL_CMD=${MYSQL_CMD:-mysql}
+DB_SCHEMA="$TARGET_DIR/source/packages/db/schema.sql"
+DB_SEED="$TARGET_DIR/source/packages/db/seed.sql"
+
+if [ -f "$DB_SCHEMA" ]; then
+  $MYSQL_CMD < "$DB_SCHEMA"
+  if [ -f "$DB_SEED" ]; then
+    $MYSQL_CMD < "$DB_SEED"
+  fi
+else
+  echo "⚠️ 未找到 schema.sql，跳过数据库初始化"
+fi
+
+
+#################################################
+# 7. 前端构建（Next.js Export）
 #################################################
 echo "➡ 构建前端 ..."
 cd $TARGET_DIR/source/apps/web
@@ -92,7 +110,7 @@ pnpm build
 
 
 #################################################
-# 7. 覆盖 release/web（必须清空）
+# 8. 覆盖 release/web（必须清空）
 #################################################
 echo "➡ 覆盖 release/web ..."
 rm -rf $TARGET_DIR/release/web
@@ -101,14 +119,14 @@ cp -r out/* $TARGET_DIR/release/web/
 
 
 #################################################
-# 8. 健康检查
+# 9. 健康检查
 #################################################
 echo "➡ 健康检查中 ..."
 curl -sf http://localhost/test || { echo "❌ 健康检查失败"; exit 1; }
 
 
 #################################################
-# 9. 写入版本信息
+# 10. 写入版本信息
 #################################################
 echo "➡ 写入版本信息 ..."
 
@@ -134,14 +152,14 @@ echo "{\"active\":\"prod-$TARGET\"}" > "$ACTIVE_FILE"
 
 
 #################################################
-# 10. 切换 prod-active
+# 11. 切换 prod-active
 #################################################
 echo "➡ 切换 prod-active → prod-$TARGET ..."
 ln -sfn "$TARGET_DIR" "$BASE/prod-active"
 
 
 #################################################
-# 11. ⚡ 覆盖式写入 Nginx 配置（适配新 VPS）
+# 12. ⚡ 覆盖式写入 Nginx 配置（适配新 VPS）
 #################################################
 echo "➡ 分发 Nginx 配置文件到 /etc/nginx ..."
 
