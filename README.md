@@ -33,13 +33,9 @@ bash /srv/srv/sh/01.sh
 
 ## Nginx 静态站点结构
 - **主配置**：`deploy/nginx/nginx.conf`（全局设置 + `conf.d` 引用）。
-- **HTTP → HTTPS**：`deploy/nginx/https-redirect.conf` 在 80 端口统一 301 跳转，保留 ACME 验证路径。
-- **站点 Server**：`deploy/nginx/40-site-https.conf`
-  - 根目录：`/srv/prod/release/web`
-  - SPA 回退：`try_files $uri $uri/ /index.html;`
-  - 静态资源缓存：`expires 30d` + `Cache-Control: public, immutable`
-  - 屏蔽敏感目录：`.git` / `.env` / `.config`
-  - 可选安全头：`nginx/security.conf`（HSTS、CSP 等）
+- **唯一 server**：`deploy/nginx/conf.d/web.conf`（同时负责 80 → 443 跳转与反代 upstream）。
+- **上游模板**：`deploy/nginx/upstream-blue.conf` / `deploy/nginx/upstream-green.conf`（部署时仅拷贝目标颜色为 `/etc/nginx/upstream-active.conf`）。
+- **可选安全头**：`deploy/nginx/conf.d/security.conf`（HSTS、CSP 等）。
 
 ## 目录说明（模板层）
 ```
@@ -47,9 +43,11 @@ deploy/
   ├─ nginx/
   │  ├─ nginx.conf
   │  ├─ mime.types
-  │  ├─ https-redirect.conf
-  │  ├─ 40-site-https.conf
-  │  └─ security.conf
+  │  ├─ upstream-blue.conf
+  │  ├─ upstream-green.conf
+  │  └─ conf.d/
+  │      ├─ web.conf
+  │      └─ security.conf
   ├─ prod-blue-template/
   │  ├─ env/prod-blue.env
   │  ├─ release/.gitkeep

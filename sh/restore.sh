@@ -17,15 +17,26 @@ echo "➡ Restoring Nginx configs..."
 rm -rf /etc/nginx/*
 mkdir -p /etc/nginx/conf.d
 
+# cleanup legacy files before restore
+rm -f /etc/nginx/conf.d/site.conf
+rm -f /etc/nginx/conf.d/default.conf
+rm -f /etc/nginx/conf.d/https-redirect.conf
+rm -f /etc/nginx/conf.d/40-site-https.conf
+rm -f /etc/nginx/upstream-*.conf
+rm -f /etc/nginx/sites-available/*.conf 2>/dev/null || true
+rm -f /etc/nginx/sites-enabled/*.conf 2>/dev/null || true
+
 cp -f $NGX_SRC/nginx.conf /etc/nginx/nginx.conf
 cp -f $NGX_SRC/mime.types /etc/nginx/mime.types
-cp -f $NGX_SRC/web.conf /etc/nginx/web.conf
-cp -f $NGX_SRC/conf.d/*.conf /etc/nginx/conf.d/
-cp -f $NGX_SRC/40-site-https.conf /etc/nginx/conf.d/40-site-https.conf
+cp -f $NGX_SRC/conf.d/web.conf /etc/nginx/conf.d/web.conf
+
+if [ -f "$NGX_SRC/conf.d/security.conf" ]; then
+  cp -f $NGX_SRC/conf.d/security.conf /etc/nginx/conf.d/security.conf
+fi
 
 # restore upstream
 ACTIVE_ENV=$(jq -r '.active' /srv/monitor/active_env.json | sed 's/prod-//')
-cp $NGX_SRC/upstream-$ACTIVE_ENV.conf /etc/nginx/upstream-active.conf
+cp -f $NGX_SRC/upstream-$ACTIVE_ENV.conf /etc/nginx/upstream-active.conf
 
 nginx -t && systemctl reload nginx
 
