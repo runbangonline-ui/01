@@ -149,24 +149,32 @@ echo "➡ 切换 prod-active → prod-$TARGET ..."
 ln -sfn "$TARGET_DIR" "$BASE/prod-active"
 
 #################################################
-# 12. 分发 Nginx 配置
+# 12. 分发 Nginx 配置（修复 upstream 冲突）
 #################################################
 echo "➡ 分发 Nginx 配置文件 ..."
 NGX_DST="/etc/nginx"
 mkdir -p "$NGX_DST/conf.d"
 
-cp -f $NGX_SRC/nginx.conf          $NGX_DST/nginx.conf
-cp -f $NGX_SRC/mime.types          $NGX_DST/mime.types
-cp -f $NGX_SRC/web.conf            $NGX_DST/conf.d/web.conf
+# 基础 nginx 配置
+cp -f $NGX_SRC/nginx.conf     $NGX_DST/nginx.conf
+cp -f $NGX_SRC/mime.types     $NGX_DST/mime.types
+cp -f $NGX_SRC/web.conf       $NGX_DST/conf.d/web.conf
 
-cp -f $NGX_SRC/upstream-blue.conf  $NGX_DST/upstream-blue.conf
-cp -f $NGX_SRC/upstream-green.conf $NGX_DST/upstream-green.conf
-cp -f $NGX_SRC/upstream-$TARGET.conf $NGX_DST/upstream-active.conf
+# ★★★ Upstream — 永远只保留 1 个 ★★★
+ACTIVE_PORT=$([[ "$TARGET" == "blue" ]] && echo "3001" || echo "3002")
 
-# 保留安全头配置
+echo "upstream web_backend { server 127.0.0.1:$ACTIVE_PORT; }" \
+  > $NGX_DST/upstream-active.conf
+
+# blue/green 文件必须是空文件（否则 nginx 会读取重复 upstream）
+echo "" > $NGX_DST/upstream-blue.conf
+echo "" > $NGX_DST/upstream-green.conf
+
+# 安全头
 if [ -f "$NGX_SRC/conf.d/security.conf" ]; then
   cp -f $NGX_SRC/conf.d/security.conf $NGX_DST/conf.d/security.conf
 fi
+
 
 #################################################
 # 13. 生成回滚脚本（含 PM2 切换）
