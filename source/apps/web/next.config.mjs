@@ -4,12 +4,22 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig = {
-  output: "export",
-  trailingSlash: true,
-  images: { unoptimized: true },
+  // ❌ 禁用 export（SSR 模式必须使用服务器渲染）
+  // output: "export",
+
+  // ❌ 禁用 trailingSlash（会破坏动态路由和 API）
+  // trailingSlash: true,
+
+  // ❌ 禁用静态图片模式（SSR 环境不需要）
+  // images: { unoptimized: true },
+
+  // ✔ 保持 TypeScript 容错（可选）
   typescript: { ignoreBuildErrors: true },
+
+  // ✔ 支持 Turborepo externalDir
   experimental: { externalDir: true },
 
+  // ✔ 正常运行 SSR 的 Webpack alias
   webpack: (config) => {
     const root = path.resolve(__dirname, "../../");
     const appRoot = __dirname;
