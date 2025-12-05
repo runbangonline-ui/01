@@ -7,8 +7,6 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 
 // EN: Locale-specific homepage using dictionary.
 // ZH: 使用语言字典渲染的多语言首页。
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return staticLocaleParams;
 }

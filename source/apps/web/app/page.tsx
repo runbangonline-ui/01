@@ -4,8 +4,6 @@
 import { useEffect } from "react";
 import { defaultLocale } from "./i18n/languages";
 
-export const dynamic = "force-static";
-
 export default function Page() {
   useEffect(() => {
     window.location.replace(`/${defaultLocale}`);

@@ -1,7 +1,4 @@
-import { NextResponse } from "next/server";
-
-import { listCategories } from "@/lib/server/product-data";
-
 export async function GET() {
-  return NextResponse.json(listCategories());
+  const response = await fetch(`${process.env.NEXT_PUBLIC_BFF_URL}/categories`);
+  return Response.json(await response.json());
 }

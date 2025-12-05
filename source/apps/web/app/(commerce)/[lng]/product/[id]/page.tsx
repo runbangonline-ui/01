@@ -12,7 +12,6 @@ import { resolveLocale, supportedLocales, type Locale } from "@/i18n/languages";
 
 const PRODUCT_IMAGE_FALLBACK = "/product-placeholder.svg";
 
-export const dynamicParams = false;
 export const revalidate = 180;
 
 export async function generateMetadata({
