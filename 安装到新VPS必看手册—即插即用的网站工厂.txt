@@ -1,3 +1,40 @@
+❌ PM2 未安装 → pm2: command not found的解决方法（最推荐）
+
+在你的 VPS 里全局安装 PM2：
+
+npm install -g pm2
+
+
+如果你使用的是 root（你就是 root），直接执行即可。
+
+安装后确认：
+
+pm2 -v
+
+
+应输出版本号，例如 5.x.x。
+
+即可正常运行 Blue/Green。
+
+🔥 如果你想让 PM2 在服务器重启后自动继续运行
+
+执行：
+
+pm2 startup systemd
+
+
+它会提示一行命令，例如：
+
+sudo env PATH=$PATH:/usr/bin pm2 startup systemd -u root --hp /root
+你按照提示执行即可。
+
+① 保存 PM2 配置（非常重要）
+pm2 save
+
+这样 PM2 会保存未来启动时要加载的进程列表。
+
+
+
 即插即用的网站工厂
 把 srv 整个复制到新服务器，改一下数据库，就能安装新网站
 
