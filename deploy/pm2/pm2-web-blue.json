@@ -1,0 +1,7 @@
+{
+  "name": "web-blue",
+  "script": "node_modules/next/dist/bin/next",
+  "args": "start -p 3001",
+  "cwd": "/srv/prod-blue/source/apps/web",
+  "env": { "NODE_ENV": "production" }
+}
