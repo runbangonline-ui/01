@@ -12,13 +12,6 @@ interface HeroProps {
   secondaryHref: string;
   badge: string;
   stats: { label: string; value: string; detail: string }[];
-  quickView: {
-    label: string;
-    deployment: string;
-    name: string;
-    status: string;
-    points: string[];
-  };
   globalMapTitle: string;
   consolePanel: {
     title: string;
@@ -46,7 +39,6 @@ export function Hero({
   secondaryHref,
   badge,
   stats,
-  quickView,
   globalMapTitle,
   consolePanel,
 }: HeroProps) {
@@ -166,28 +158,6 @@ export function Hero({
                 ))}
               </div>
             </div>
-          </div>
-
-          <div className="absolute -right-8 -bottom-10 hidden max-w-xs rounded-2xl border border-cyan-200/30 bg-white/70 p-4 text-slate-900 shadow-2xl shadow-cyan-500/30 backdrop-blur lg:block">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-700">{quickView.label}</p>
-            <div className="mt-2 flex items-center justify-between text-sm">
-              <div>
-                <p className="text-[11px] uppercase tracking-wide text-slate-500">{quickView.deployment}</p>
-                <p className="text-base font-semibold">{quickView.name}</p>
-              </div>
-              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">{quickView.status}</span>
-            </div>
-            <ul className="mt-3 space-y-2 text-xs text-slate-600">
-              {quickView.points.map((point, idx) => (
-                <li key={point} className="flex items-center gap-2">
-                  <span
-                    className={`h-2 w-2 rounded-full ${idx === 0 ? "bg-emerald-500" : idx === 1 ? "bg-blue-500" : "bg-amber-500"}`}
-                    aria-hidden
-                  />
-                  {point}
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       </div>

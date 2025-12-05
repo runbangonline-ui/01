@@ -68,13 +68,6 @@ export default async function HomePage({
         secondaryHref={`/${lng}/docs`}
         badge={dict.hero_badge}
         stats={dict.hero_stats}
-        quickView={{
-          label: dict.home_quick_view_label,
-          deployment: dict.home_quick_view_deployment,
-          name: dict.home_quick_view_name,
-          status: dict.home_quick_view_status,
-          points: dict.home_quick_view_points,
-        }}
         globalMapTitle={dict.home_global_map_title}
         consolePanel={heroConsolePanel}
       />
