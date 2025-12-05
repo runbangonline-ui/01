@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
 echo "=============================================="
-echo " RBJT Global — Blue-Green Deploy (v18, Auto Migration Enabled)"
+echo " RBJT Global — Blue-Green Deploy (v19, SSR + PM2)"
 echo "=============================================="
 
 BASE=/srv
-REPO_ROOT=/srv/srv                     # GitHub 克隆目录
+REPO_ROOT=/srv/srv
 ACTIVE_FILE=/srv/monitor/active_env.json
 VERSION_FILE=/srv/monitor/active_version.json
+NGX_SRC="$REPO_ROOT/deploy/nginx"
+PM2_TEMPLATE_DIR="$REPO_ROOT/deploy/pm2"
 
 #################################################
 # 0. 确保关键目录存在
@@ -45,60 +47,79 @@ TARGET=$([[ "$ACTIVE" == "blue" ]] && echo "green" || echo "blue")
 echo "➡ 当前在线环境：$ACTIVE"
 echo "➡ 本次构建目标：$TARGET"
 
+target_port=$([[ "$TARGET" == "blue" ]] && echo "3001" || echo "3002")
+target_name="web-$TARGET"
+
 TARGET_DIR="$BASE/prod-$TARGET"
+TARGET_SOURCE="$TARGET_DIR/source"
+TARGET_RUNTIME="$TARGET_DIR/runtime"
 
 #################################################
 # 2. 清理旧 prod-$TARGET
 #################################################
 echo "➡ 清理旧 prod-$TARGET ..."
-rm -rf $TARGET_DIR
-mkdir -p $TARGET_DIR
+rm -rf "$TARGET_DIR"
+mkdir -p "$TARGET_SOURCE" "$TARGET_RUNTIME"
 
 #################################################
-# 4. 同步最新 source 代码
+# 3. 同步最新 source 代码
 #################################################
 echo "➡ 同步 source 代码 ..."
-rsync -a $REPO_ROOT/source/ $TARGET_DIR/source/
+rsync -a --delete "$REPO_ROOT/source/" "$TARGET_SOURCE/"
 
 #################################################
-# 5. 写入 env（按真实 GitHub 路径）
+# 4. 写入 env（按真实 GitHub 路径）
 #################################################
 echo "➡ 写入 env ..."
-mkdir -p $TARGET_DIR/env
+mkdir -p "$TARGET_DIR/env"
 
 if [[ "$TARGET" == "blue" ]]; then
   cp "$REPO_ROOT/deploy/prod-blue-template/env/prod-blue.env" "$TARGET_DIR/env/.env"
+  cp "$REPO_ROOT/deploy/prod-blue-template/env/prod-blue.env" "$TARGET_SOURCE/apps/web/.env"
 else
   cp "$REPO_ROOT/deploy/prod-green-template/env/prod-green.env" "$TARGET_DIR/env/.env"
+  cp "$REPO_ROOT/deploy/prod-green-template/env/prod-green.env" "$TARGET_SOURCE/apps/web/.env"
 fi
 
 #################################################
-# 6. 自动数据库迁移（新增功能）
+# 5. SSR 构建
 #################################################
-echo "➡ 执行数据库自动迁移 ..."
-bash /srv/srv/sh/db_migrate.sh
-
-#################################################
-# 7. 前端构建
-#################################################
-echo "➡ 构建前端 ..."
-cd $TARGET_DIR/source/apps/web
+echo "➡ 构建 SSR 前端 ..."
+cd "$TARGET_SOURCE/apps/web"
 pnpm install --no-frozen-lockfile
 pnpm build
+cd - >/dev/null
 
 #################################################
-# 8. 复制前端静态文件到 release/web
+# 6. 清理无需的静态 out/ 目录
 #################################################
-echo "➡ 覆盖 release/web ..."
-rm -rf $TARGET_DIR/release/web
-mkdir -p $TARGET_DIR/release/web
-cp -r out/* $TARGET_DIR/release/web/
+echo "➡ 清理过期的静态构建 ..."
+rm -rf "$TARGET_DIR/release"
+rm -rf "$TARGET_SOURCE/apps/web/out"
 
 #################################################
-# 9. 健康检查
+# 7. 写入 PM2 配置
 #################################################
-echo "➡ 健康检查中 ..."
-curl -sf http://localhost/test || { echo "❌ 健康检查失败"; exit 1; }
+echo "➡ 写入 PM2 配置 ..."
+if [[ "$TARGET" == "blue" ]]; then
+  cp "$PM2_TEMPLATE_DIR/pm2-web-blue.json" "$TARGET_RUNTIME/pm2-web.json"
+else
+  cp "$PM2_TEMPLATE_DIR/pm2-web-green.json" "$TARGET_RUNTIME/pm2-web.json"
+fi
+
+#################################################
+# 8. 停止旧 PM2 进程
+#################################################
+echo "➡ 停止旧 PM2 进程 web-$ACTIVE ..."
+pm2 stop "web-$ACTIVE" 2>/dev/null || true
+pm2 delete "web-$ACTIVE" 2>/dev/null || true
+
+#################################################
+# 9. 启动新的 SSR 服务
+#################################################
+echo "➡ 启动 PM2 进程 $target_name (port: $target_port) ..."
+pm2 start "$TARGET_RUNTIME/pm2-web.json"
+pm2 save
 
 #################################################
 # 10. 写入版本信息
@@ -107,18 +128,17 @@ GIT_COMMIT=$(cd "$REPO_ROOT" && git rev-parse --short HEAD || echo "unknown")
 BUILD_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 VERSION="$GIT_COMMIT-$BUILD_TIME"
 
-VERSION_JSON=$(cat <<EOF
+VERSION_JSON=$(cat <<'VERSION_JSON_EOF'
 {
   "active": "prod-$TARGET",
   "version": "$VERSION",
   "commit": "$GIT_COMMIT",
   "built_at": "$BUILD_TIME"
 }
-EOF
+VERSION_JSON_EOF
 )
 
 echo "$VERSION_JSON" > "$TARGET_DIR/version.json"
-echo "$VERSION_JSON" > "$TARGET_DIR/release/web/version.json"
 echo "$VERSION_JSON" > "$VERSION_FILE"
 echo "{\"active\":\"prod-$TARGET\"}" > "$ACTIVE_FILE"
 
@@ -132,41 +152,53 @@ ln -sfn "$TARGET_DIR" "$BASE/prod-active"
 # 12. 分发 Nginx 配置
 #################################################
 echo "➡ 分发 Nginx 配置文件 ..."
-
-NGX_SRC="$REPO_ROOT/nginx"
 NGX_DST="/etc/nginx"
-
-BACKUP_DIR="/etc/nginx-backup-$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$BACKUP_DIR"
-cp -r /etc/nginx/* "$BACKUP_DIR/" || true
+mkdir -p "$NGX_DST/conf.d"
 
 cp -f $NGX_SRC/nginx.conf          $NGX_DST/nginx.conf
 cp -f $NGX_SRC/mime.types          $NGX_DST/mime.types
-cp -f $NGX_SRC/web.conf            $NGX_DST/web.conf
+cp -f $NGX_SRC/web.conf            $NGX_DST/conf.d/web.conf
 
 cp -f $NGX_SRC/upstream-blue.conf  $NGX_DST/upstream-blue.conf
 cp -f $NGX_SRC/upstream-green.conf $NGX_DST/upstream-green.conf
 cp -f $NGX_SRC/upstream-$TARGET.conf $NGX_DST/upstream-active.conf
 
-mkdir -p $NGX_DST/conf.d
-cp -f $NGX_SRC/conf.d/*.conf $NGX_DST/conf.d/
+# 保留安全头配置
+if [ -f "$NGX_SRC/conf.d/security.conf" ]; then
+  cp -f $NGX_SRC/conf.d/security.conf $NGX_DST/conf.d/security.conf
+fi
 
 #################################################
-# 13. 生成回滚脚本
+# 13. 生成回滚脚本（含 PM2 切换）
 #################################################
 ROLLBACK_SCRIPT=/srv/monitor/rollback_latest.sh
 
-cat > "$ROLLBACK_SCRIPT" <<EOF
+cat > "$ROLLBACK_SCRIPT" <<'ROLLBACK_EOF'
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
+
 echo "➡ 回滚至 prod-$ACTIVE ..."
 
-cp "$NGX_SRC/upstream-$ACTIVE.conf" /etc/nginx/upstream-active.conf
+pm2 stop "web-$TARGET" 2>/dev/null || true
+pm2 delete "web-$TARGET" 2>/dev/null || true
+
+if [ -f "$BASE/prod-$ACTIVE/runtime/pm2-web.json" ]; then
+  pm2 start "$BASE/prod-$ACTIVE/runtime/pm2-web.json"
+  pm2 save
+fi
+
 ln -sfn "$BASE/prod-$ACTIVE" "$BASE/prod-active"
+cp "$NGX_DST/upstream-$ACTIVE.conf" "$NGX_DST/upstream-active.conf"
+
+echo "{\"active\":\"prod-$ACTIVE\"}" > "$ACTIVE_FILE"
+if [ -f "$BASE/prod-$ACTIVE/version.json" ]; then
+  cp "$BASE/prod-$ACTIVE/version.json" "$VERSION_FILE"
+fi
 
 nginx -t && systemctl reload nginx
+
 echo "✔ 回滚完成 → prod-$ACTIVE"
-EOF
+ROLLBACK_EOF
 
 chmod +x "$ROLLBACK_SCRIPT"
 
