@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rbjtglobal.com/sitemap.xml
+# 主站点 Sitemap（索引文件，Google/Bing 会自动向下抓取）
+Sitemap: https://rbjtglobal.com/sitemap-index.xml
