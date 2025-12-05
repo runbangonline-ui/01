@@ -21,6 +21,8 @@ const SERVICES = {
   order: process.env.ORDER_URL || 'http://order-service:4100',
   payment: process.env.PAYMENT_URL || 'http://payment-service:4100'
 };
+const API_PREFIX = '/api';
+const PRODUCTS_ROUTE = `${API_PREFIX}/products`;
 
 // ============================
 // Helpers
@@ -73,7 +75,7 @@ app.get('/api/me', authMiddleware, async (req, res) => {
 // ============================
 // Products
 // ============================
-app.get('/api/products', async (req, res) => {
+app.get(PRODUCTS_ROUTE, async (req, res) => {
   try {
     const { data } = await axios.get(`${SERVICES.product}/products`);
     res.json(data);
@@ -82,7 +84,7 @@ app.get('/api/products', async (req, res) => {
   }
 });
 
-app.get('/api/products/:id', async (req, res) => {
+app.get(`${PRODUCTS_ROUTE}/:id`, async (req, res) => {
   try {
     const { data } = await axios.get(`${SERVICES.product}/products/${req.params.id}`);
     res.json(data);

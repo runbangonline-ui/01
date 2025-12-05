@@ -47,13 +47,13 @@ paths:
       responses:
         '200':
           description: Current user info
-  /api/products:
+  /products:
     get:
       summary: Product list
       responses:
         '200':
           description: Array of products
-  /api/products/{id}:
+  /products/{id}:
     get:
       summary: Product detail
       parameters:
