@@ -17,7 +17,7 @@ const nextConfig = {
   typescript: { ignoreBuildErrors: true },
 
   // ✔ 支持 Turborepo externalDir
-  experimental: { externalDir: true },
+  experimental: { externalDir: true, disableOptimizedLoading: true },
 
   // ✔ 正常运行 SSR 的 Webpack alias
   webpack: (config) => {
