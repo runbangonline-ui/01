@@ -2,7 +2,7 @@
 set -e
 
 echo "=============================================="
-echo " RBJT Global — Blue-Green Deploy (v16, Clean Edition)"
+echo " RBJT Global — Blue-Green Deploy (v17, DB Init Removed)"
 echo "=============================================="
 
 BASE=/srv
@@ -73,21 +73,9 @@ else
 fi
 
 #################################################
-# 6. 数据库初始化
+# 6. （已删除）数据库初始化步骤
 #################################################
-echo "➡ 初始化数据库 ..."
-MYSQL_CMD=${MYSQL_CMD:-mysql}
-DB_SCHEMA="$TARGET_DIR/source/packages/db/schema.sql"
-DB_SEED="$TARGET_DIR/source/packages/db/seed.sql"
-
-if [ -f "$DB_SCHEMA" ]; then
-  $MYSQL_CMD < "$DB_SCHEMA"
-  if [ -f "$DB_SEED" ]; then
-    $MYSQL_CMD < "$DB_SEED"
-  fi
-else
-  echo "⚠️ 未找到 schema.sql，跳过数据库初始化"
-fi
+echo "➡ 跳过数据库初始化（已禁用）"
 
 #################################################
 # 7. 前端构建
