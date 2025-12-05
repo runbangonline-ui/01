@@ -5,6 +5,15 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { baseMetadata } from "./seo/siteMetadata";
 
+const organizationJsonLd = {
+  "@context": "https://schema.org/",
+  "@type": "Organization",
+  name: "RBJT Global",
+  url: "https://rbjtglobal.com",
+  logo: "https://rbjtglobal.com/logo.png",
+  sameAs: ["https://www.facebook.com/", "https://www.linkedin.com/"],
+};
+
 // 根级别的站点元数据（其余 per-locale 由 app/[lng]/layout.tsx 处理）
 export const metadata: Metadata = {
   ...baseMetadata,
@@ -34,6 +43,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+      </head>
       <body className="bg-white text-slate-900">
         {children}
       </body>
