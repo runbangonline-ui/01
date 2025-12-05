@@ -27,20 +27,31 @@ function normalizeProduct(raw: any): Product | null {
 
   const id = raw.id ?? raw.productId ?? raw.product_id ?? raw.sku ?? raw.code;
   const name = raw.name ?? raw.title ?? raw.product_name ?? raw.sku ?? raw.code;
+  const slug = raw.slug ?? raw.handle ?? raw.permalink ?? raw.path ?? raw.url_key;
   const description = raw.description ?? raw.desc ?? raw.summary ?? raw.short_description;
   const priceValue = raw.price ?? raw.salePrice ?? raw.amount ?? raw.min_price;
   const image = raw.image ?? raw.imageUrl ?? raw.cover ?? raw.thumbnail ?? raw.picture;
   const currency = raw.currency ?? raw.currencyCode ?? raw.currency_code ?? "USD";
   const sku = raw.sku ?? raw.code ?? raw.productCode ?? raw.product_code;
+  const updatedAtRaw =
+    raw.updated_at ?? raw.updatedAt ?? raw.updated ?? raw.modified_at ?? raw.update_time;
 
   const numericPrice =
     typeof priceValue === "number" ? priceValue : Number.parseFloat(String(priceValue ?? ""));
+
+  const updatedAt = (() => {
+    if (!updatedAtRaw) return undefined;
+    const date = new Date(updatedAtRaw);
+    return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+  })();
 
   if (!id && !name) return null;
 
   return {
     id: String(id ?? name),
     name: String(name ?? "Product"),
+    slug: slug ? String(slug) : undefined,
+    updatedAt,
     description: description ? String(description) : undefined,
     price: Number.isFinite(numericPrice) ? Number(numericPrice) : undefined,
     currency,

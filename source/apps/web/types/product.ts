@@ -1,6 +1,8 @@
 export type Product = {
   id: string;
   name: string;
+  slug?: string;
+  updatedAt?: string;
   description?: string;
   price?: number;
   currency?: string;
