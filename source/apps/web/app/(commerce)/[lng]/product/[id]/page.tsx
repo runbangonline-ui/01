@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -14,17 +15,46 @@ const PRODUCT_IMAGE_FALLBACK = "/product-placeholder.svg";
 export const dynamicParams = false;
 export const revalidate = 180;
 
+export async function generateMetadata({
+  params,
+}: {
+  params: { lng: string; id: string };
+}): Promise<Metadata> {
+  const lng: Locale = resolveLocale(params?.lng);
+  const product = await getProductDetail(params.id, lng);
+  if (!product) return {};
+
+  const slug = product.slug ?? params.id;
+  const languages = product.availableLanguages ?? [product.lang];
+  const alternates: Record<string, string> = {};
+
+  languages.forEach((code) => {
+    alternates[code] = buildAbsoluteUrl(`/${code}/product/${slug}`);
+  });
+
+  if (product.defaultLang) {
+    alternates["x-default"] = buildAbsoluteUrl(`/${product.defaultLang}/product/${slug}`);
+  }
+
+  return {
+    title: product.title,
+    description: product.description,
+    alternates: {
+      languages: alternates,
+    },
+  };
+}
+
 export async function generateStaticParams() {
   const products = await listProducts();
-  const ids = products
-    .map((product) => product.id)
+  const slugs = products
+    .map((product) => product.slug || String(product.id))
     .filter(Boolean)
-    .map((id) => String(id))
     .slice(0, 50);
 
-  const idList = ids.length > 0 ? ids : ["sample-product"];
+  const slugList = slugs.length > 0 ? slugs : ["sample-product"];
 
-  return supportedLocales.flatMap((lng) => idList.map((id) => ({ lng, id })));
+  return supportedLocales.flatMap((lng) => slugList.map((id) => ({ lng, id })));
 }
 
 export default async function ProductDetailPage({
@@ -34,27 +64,29 @@ export default async function ProductDetailPage({
 }) {
   const lng: Locale = resolveLocale(params?.lng);
   const dict = await getDictionary(lng);
-  const product = await getProductDetail(params.id);
+  const product = await getProductDetail(params.id, lng);
 
   if (!product) return notFound();
 
-  const title = dict.page_product_detail_title?.replace("{id}", params.id) ?? product.name;
+  const title = dict.page_product_detail_title?.replace("{id}", params.id) ?? product.title;
   const description =
     product.description ??
     dict.page_product_detail_desc?.replace("{lng}", lng) ??
     "Localized detail view for cross-border buyers.";
-  const productUrl = buildAbsoluteUrl(`/${lng}/product/${product.id}`);
-  const productImage = product.image
-    ? product.image.startsWith("http")
-      ? product.image
-      : buildAbsoluteUrl(product.image)
+  const productSlug = product.slug ?? product.id;
+  const productUrl = buildAbsoluteUrl(`/${lng}/product/${productSlug}`);
+  const primaryImage = product.images?.[0]?.url;
+  const productImage = primaryImage
+    ? primaryImage.startsWith("http")
+      ? primaryImage
+      : buildAbsoluteUrl(primaryImage)
     : buildAbsoluteUrl(PRODUCT_IMAGE_FALLBACK);
   const price = Number.isFinite(product.price) ? Number(product.price) : undefined;
   const offers = price
     ? {
         "@type": "Offer",
         url: productUrl,
-        priceCurrency: product.currency ?? "USD",
+        priceCurrency: "USD",
         price: price.toFixed(2),
         availability: "https://schema.org/InStock",
       }
@@ -62,7 +94,7 @@ export default async function ProductDetailPage({
   const productJsonLd = {
     "@context": "https://schema.org/",
     "@type": "Product",
-    name: product.name,
+    name: product.title,
     image: [productImage],
     description,
     sku: product.sku ?? product.id,
@@ -86,16 +118,16 @@ export default async function ProductDetailPage({
             <div className="aspect-square overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
               <img
                 src={productImage}
-                alt={product.name}
+                alt={product.title}
                 className="h-full w-full object-cover"
                 loading="lazy"
               />
             </div>
             <div className="space-y-2">
-              <h1 className="text-3xl font-semibold text-slate-900">{product.name}</h1>
+              <h1 className="text-3xl font-semibold text-slate-900">{product.title}</h1>
               <p className="text-lg text-slate-700">{title}</p>
               <p className="text-xl font-semibold text-emerald-600">
-                {formatPrice(product.price, product.currency ?? "USD", lng) ?? dict.products_price_unknown}
+                {formatPrice(product.price, "USD", lng) ?? dict.products_price_unknown}
               </p>
               {product.sku ? (
                 <p className="text-xs uppercase tracking-wide text-slate-500">SKU: {product.sku}</p>

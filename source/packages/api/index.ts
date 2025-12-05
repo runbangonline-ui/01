@@ -56,3 +56,5 @@ export async function apiGet<T>(path: string, init?: ApiRequestInit): Promise<T>
 
   return (await response.text()) as T;
 }
+
+export * from "./products";
