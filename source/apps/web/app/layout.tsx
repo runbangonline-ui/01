@@ -8,6 +8,23 @@ import { baseMetadata } from "./seo/siteMetadata";
 // 根级别的站点元数据（其余 per-locale 由 app/[lng]/layout.tsx 处理）
 export const metadata: Metadata = {
   ...baseMetadata,
+  title: "RBJT Global – Multi-region commerce cloud",
+  description: "Cross-border B2B commerce infrastructure.",
+  alternates: {
+    canonical: "https://rbjtglobal.com/en/",
+    languages: {
+      en: "https://rbjtglobal.com/en/",
+      zh: "https://rbjtglobal.com/zh/",
+      es: "https://rbjtglobal.com/es/",
+      fr: "https://rbjtglobal.com/fr/",
+      de: "https://rbjtglobal.com/de/",
+      ar: "https://rbjtglobal.com/ar/",
+      pt: "https://rbjtglobal.com/pt/",
+      ko: "https://rbjtglobal.com/ko/",
+      ja: "https://rbjtglobal.com/ja/",
+      "x-default": "https://rbjtglobal.com/en/",
+    },
+  },
 };
 
 export default function RootLayout({
