@@ -1,4 +1,6 @@
 export async function GET() {
-  const response = await fetch(process.env.NEXT_PUBLIC_BFF_URL + "/categories");
-  return Response.json(await response.json());
+  const res = await fetch(process.env.NEXT_PUBLIC_BFF_URL + "/categories", {
+    cache: "no-store",
+  });
+  return Response.json(await res.json());
 }
