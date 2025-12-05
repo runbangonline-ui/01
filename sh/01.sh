@@ -149,31 +149,49 @@ echo "➡ 切换 prod-active → prod-$TARGET ..."
 ln -sfn "$TARGET_DIR" "$BASE/prod-active"
 
 #################################################
-# 12. 分发 Nginx 配置（修复 upstream 冲突）
+# 12. 分发 Nginx 配置（Clean Mode）
 #################################################
-echo "➡ 分发 Nginx 配置文件 ..."
+echo "➡ 清理旧的 Nginx 配置 ..."
+
+# 清理所有遗留 site 配置
+rm -f /etc/nginx/conf.d/site.conf
+rm -f /etc/nginx/conf.d/default.conf
+rm -f /etc/nginx/conf.d/https-redirect.conf
+rm -f /etc/nginx/conf.d/40-site-https.conf
+
+# 清理所有遗留 upstream（避免 duplicate upstream）
+rm -f /etc/nginx/upstream-blue.conf
+rm -f /etc/nginx/upstream-green.conf
+rm -f /etc/nginx/upstream-active.conf
+
+# 清理所有 sites-available 遗留文件（如果目录存在）
+rm -f /etc/nginx/sites-available/*.conf 2>/dev/null || true
+rm -f /etc/nginx/sites-enabled/*.conf 2>/dev/null || true
+
+echo "➡ 分发 Nginx 配置文件（Clean Mode） ..."
+
 NGX_DST="/etc/nginx"
 mkdir -p "$NGX_DST/conf.d"
 
-# 基础 nginx 配置
-cp -f $NGX_SRC/nginx.conf     $NGX_DST/nginx.conf
-cp -f $NGX_SRC/mime.types     $NGX_DST/mime.types
-cp -f $NGX_SRC/web.conf       $NGX_DST/conf.d/web.conf
+# 分发核心配置
+cp -f $NGX_SRC/nginx.conf          $NGX_DST/nginx.conf
+cp -f $NGX_SRC/mime.types          $NGX_DST/mime.types
+cp -f $NGX_SRC/conf.d/web.conf     $NGX_DST/conf.d/web.conf
 
-# ★★★ Upstream — 永远只保留 1 个 ★★★
-ACTIVE_PORT=$([[ "$TARGET" == "blue" ]] && echo "3001" || echo "3002")
-
-echo "upstream web_backend { server 127.0.0.1:$ACTIVE_PORT; }" \
-  > $NGX_DST/upstream-active.conf
-
-# blue/green 文件必须是空文件（否则 nginx 会读取重复 upstream）
-echo "" > $NGX_DST/upstream-blue.conf
-echo "" > $NGX_DST/upstream-green.conf
+# 分发 upstream（先清理再分发）
+rm -f /etc/nginx/upstream-*.conf
+cp -f $NGX_SRC/upstream-$TARGET.conf $NGX_DST/upstream-active.conf
 
 # 安全头
 if [ -f "$NGX_SRC/conf.d/security.conf" ]; then
   cp -f $NGX_SRC/conf.d/security.conf $NGX_DST/conf.d/security.conf
 fi
+
+echo "➡ 校验 Nginx 配置是否唯一有效 ..."
+grep -R "upstream web_backend" -n /etc/nginx
+grep -R "server_name rbjtglobal.com" -n /etc/nginx
+
+nginx -t
 
 
 #################################################
@@ -181,7 +199,7 @@ fi
 #################################################
 ROLLBACK_SCRIPT=/srv/monitor/rollback_latest.sh
 
-cat > "$ROLLBACK_SCRIPT" <<'ROLLBACK_EOF'
+cat > "$ROLLBACK_SCRIPT" <<ROLLBACK_EOF
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -196,7 +214,7 @@ if [ -f "$BASE/prod-$ACTIVE/runtime/pm2-web.json" ]; then
 fi
 
 ln -sfn "$BASE/prod-$ACTIVE" "$BASE/prod-active"
-cp "$NGX_DST/upstream-$ACTIVE.conf" "$NGX_DST/upstream-active.conf"
+cp "$NGX_SRC/upstream-$ACTIVE.conf" "$NGX_DST/upstream-active.conf"
 
 echo "{\"active\":\"prod-$ACTIVE\"}" > "$ACTIVE_FILE"
 if [ -f "$BASE/prod-$ACTIVE/version.json" ]; then
