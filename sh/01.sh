@@ -2,12 +2,11 @@
 set -e
 
 echo "=============================================="
-echo " RBJT Global — Blue-Green Deploy (v15, No prod-template)"
+echo " RBJT Global — Blue-Green Deploy (v16, Clean Edition)"
 echo "=============================================="
 
 BASE=/srv
-REPO_ROOT=/srv/srv                     # ← GitHub 克隆目录
-DEPLOY_ROOT=$REPO_ROOT/deploy          # ← 但不再使用 prod-template
+REPO_ROOT=/srv/srv                     # GitHub 克隆目录
 ACTIVE_FILE=/srv/monitor/active_env.json
 VERSION_FILE=/srv/monitor/active_version.json
 
@@ -56,9 +55,9 @@ rm -rf $TARGET_DIR
 mkdir -p $TARGET_DIR
 
 #################################################
-# 3.（已移除）不再同步 prod-template
+# 3.（已删除）不再同步 prod-template
 #################################################
-echo "➡ 已跳过 prod-template 同步（目录已废弃）"
+echo "➡ 已跳过 prod-template（因为已废弃）"
 
 #################################################
 # 4. 同步最新 source 代码
@@ -67,11 +66,16 @@ echo "➡ 同步 source 代码 ..."
 rsync -a $REPO_ROOT/source/ $TARGET_DIR/source/
 
 #################################################
-# 5. 写入 env（直接来自 GitHub）
+# 5. 写入 env（按真实 GitHub 路径）
 #################################################
 echo "➡ 写入 env ..."
 mkdir -p $TARGET_DIR/env
-cp $REPO_ROOT/config/env/prod-$TARGET.env $TARGET_DIR/env/.env
+
+if [[ "$TARGET" == "blue" ]]; then
+  cp "$REPO_ROOT/deploy/prod-blue-template/env/prod-blue.env" "$TARGET_DIR/env/.env"
+else
+  cp "$REPO_ROOT/deploy/prod-green-template/env/prod-green.env" "$TARGET_DIR/env/.env"
+fi
 
 #################################################
 # 6. 数据库初始化
@@ -141,7 +145,7 @@ echo "➡ 切换 prod-active → prod-$TARGET ..."
 ln -sfn "$TARGET_DIR" "$BASE/prod-active"
 
 #################################################
-# 12. 分发 Nginx 配置（目录来自 GitHub）
+# 12. 分发 Nginx 配置
 #################################################
 echo "➡ 分发 Nginx 配置文件 ..."
 
