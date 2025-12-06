@@ -1,35 +1,48 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROD_DIR="/srv/prod"
-SOURCE_DIR="$PROD_DIR/source"
-RUNTIME_DIR="$PROD_DIR/runtime"
+echo "=============================================="
+echo " RBJT Global — Single-Environment SSR Deploy"
+echo "=============================================="
+
+BASE=/srv
+REPO=/srv/srv
+PROD=$BASE/prod
+SRC=$PROD/source
+RUNTIME=$PROD/runtime
+
+mkdir -p $SRC $RUNTIME
 
 echo "➡ 同步 source ..."
-rm -rf "$SOURCE_DIR"
-mkdir -p "$SOURCE_DIR"
-rsync -a --delete /srv/srv/source/ "$SOURCE_DIR/"
+rsync -a --delete "$REPO/source/" "$SRC/"
 
 echo "➡ 写入 env ..."
-cp /srv/srv/deploy/prod-template/env/prod.env "$SOURCE_DIR/apps/web/.env"
+cp "$REPO/deploy/env/prod.env" "$SRC/apps/web/.env"
 
 echo "➡ 安装依赖 ..."
-cd "$SOURCE_DIR"
+cd "$SRC"
 pnpm install --no-frozen-lockfile
 
-echo "➡ 构建 Next.js SSR ..."
-cd "$SOURCE_DIR/apps/web"
+echo "➡ 构建 SSR ..."
+cd "$SRC/apps/web"
 pnpm build
 
 echo "➡ 部署 PM2 ..."
-mkdir -p "$RUNTIME_DIR"
-cp /srv/srv/deploy/pm2/pm2-web.json "$RUNTIME_DIR/pm2-web.json"
+cp "$REPO/deploy/pm2/pm2-web.json" "$RUNTIME/pm2-web.json"
 
+pm2 stop web || true
 pm2 delete web || true
-pm2 start "$RUNTIME_DIR/pm2-web.json"
+pm2 start "$RUNTIME/pm2-web.json"
 pm2 save
 
-echo "➡ 重载 Nginx ..."
+echo "➡ 部署 Nginx ..."
+cp $REPO/deploy/nginx/nginx.conf /etc/nginx/nginx.conf
+cp $REPO/deploy/nginx/mime.types /etc/nginx/mime.types
+cp $REPO/deploy/nginx/upstream.conf /etc/nginx/upstream.conf
+cp $REPO/deploy/nginx/conf.d/*.conf /etc/nginx/conf.d/
+
 nginx -t && systemctl reload nginx
 
-echo "✔ 部署完成（单环境 SSR）"
+echo "=============================================="
+echo "✔ 部署完成（单环境 SSR 已上线）"
+echo "=============================================="
