@@ -6,7 +6,7 @@ REPO_ROOT=$(cd -- "$SCRIPT_DIR/.." && pwd)
 cd "$REPO_ROOT"
 
 echo "=============================================="
-echo " RBJT Global – Build Server Script (v2.1)"
+echo " RBJT Global – Build Server Script (single env)"
 echo " 模板层打包（CI 不构建前端）"
 echo " 工作目录: $REPO_ROOT"
 echo "=============================================="
@@ -29,12 +29,9 @@ copy_if_exists() {
 echo "➡ 扫描并复制模板目录..."
 
 copy_if_exists source
-copy_if_exists nginx
-copy_if_exists prod-blue
-copy_if_exists prod-green
-copy_if_exists env
+copy_if_exists deploy
 copy_if_exists sh
 
 echo "=============================================="
-echo "✔ 模板打包完成（CI 不构建 APP，由 VPS 构建 Blue-Green）"
+echo "✔ 模板打包完成（单环境 SSR 部署）"
 echo "=============================================="

@@ -429,14 +429,14 @@
       <div class="header-text">
         <h1 id="title">RBJT Global — 监控面板</h1>
         <p id="subtitle">
-          实时监控 · 蓝绿部署 · SSL/HSTS · 核心服务状态
+          实时监控 · 单环境 SSR · SSL/HSTS · 核心服务状态
         </p>
       </div>
     </div>
     <div class="header-meta">
       <div class="chip">
         <div class="chip-dot"></div>
-        <span id="chip_env">Active: prod-blue</span>
+        <span id="chip_env">Active: prod</span>
       </div>
       <div class="small" id="chip_version">Version: unknown</div>
     </div>
@@ -480,7 +480,7 @@
         <div>
           <div class="card-title" id="deploy_title">当前部署环境 (Deployment)</div>
           <div class="card-sub" id="deploy_desc">
-            RBJT Global 线上蓝绿环境当前活跃版本
+            RBJT Global 线上单环境当前活跃版本
           </div>
         </div>
         <span id="env_badge" class="env-badge unknown">
@@ -624,14 +624,14 @@
   const LANG = {
     zh: {
       title: "RBJT Global — 监控面板",
-      subtitle: "实时监控 · 蓝绿部署 · SSL/HSTS · 核心服务状态",
+      subtitle: "实时监控 · 单环境 SSR · SSL/HSTS · 核心服务状态",
       chip_env: "当前环境：",
       chip_version: "当前版本：",
       lang_label: "语言",
       theme_label: "主题",
       refresh_label: "刷新",
       deploy_title: "当前部署环境 (Deployment)",
-      deploy_desc: "RBJT Global 线上蓝绿环境当前活跃版本",
+      deploy_desc: "RBJT Global 线上单环境当前活跃版本",
       env_label: "环境：",
       version_label: "版本：",
       ai_card_title: "AI 全链路测试：",
@@ -794,18 +794,9 @@
 
   function setEnvBadge(env) {
     const badge = document.getElementById("env_badge");
-    const text = document.getElementById("env_text");
-    let cls = "unknown";
-    let dotClass = "env-dot-unknown";
-    if (env === "prod-blue" || env === "blue") {
-      cls = "blue";
-      dotClass = "env-dot-blue";
-    } else if (env === "prod-green" || env === "green") {
-      cls = "green";
-      dotClass = "env-dot-green";
-    }
-    badge.className = `env-badge ${cls}`;
-    badge.innerHTML = `<span class="${dotClass}"></span><span id="env_text">${env || "unknown"}</span>`;
+    const label = env || "prod";
+    badge.className = "env-badge";
+    badge.innerHTML = `<span class="env-dot-blue"></span><span id="env_text">${label}</span>`;
   }
 
   function setProgress(idBar, idPill, value) {

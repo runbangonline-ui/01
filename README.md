@@ -1,111 +1,29 @@
-bash /srv/srv/sh/01.sh
+# 单环境 SSR 部署模板（Next.js + PM2 + Nginx）
 
-# 阿里云静态站蓝绿部署模板
+本仓库提供最简、稳定的生产部署模板：一套环境 `/srv/prod`，Next.js SSR 通过 PM2 运行，Nginx 统一反代本地 3000 端口。
 
-本仓库是 **模板层（GitHub）**，用于在阿里云环境下快速搭建静态站点的蓝绿部署。模板层保持纯净：只存放 Nginx 配置、环境变量样板和发布脚本，不包含任何构建产物或运行时数据。
+## 部署流程
+1. 将仓库同步至 VPS `/srv/srv`。
+2. 服务器首次初始化：`bash /srv/srv/init_server.sh`。
+3. 执行部署脚本：`bash /srv/srv/deploy/scripts/deploy_web.sh`。
 
-## 蓝绿部署概览
-- **Blue / Green**：两套独立的站点目录（`deploy/prod-blue-template/`、`deploy/prod-green-template/`），只在模板层保留环境与配置骨架；真正的代码、构建产物在运行层生成。
-- **切换方式**：通过 Nginx upstream 指向当前活跃版本；`deploy/prod-template/scripts/switch.sh` 支持手动切换，`deploy/prod-template/scripts/auto-health-cron.sh` 结合健康检查可自动回退。
-- **回滚策略**：`deploy/prod-template/scripts/rollback_web.sh` 将流量切回上一个健康版本，并复用上次发布的构建产物。
+部署脚本会完成源码同步、环境写入、依赖安装、SSR 构建、PM2 启动以及 Nginx 重载，全流程无蓝绿切换和多端口逻辑。
 
-## 模板层 vs 运行层
-- **模板层（仓库）**：
-  - `deploy/nginx/`：静态站标准配置（含 HTTPS、缓存、安全头）。
-  - `deploy/prod-blue-template/`、`deploy/prod-green-template/`：仅包含 `env/`（环境变量样板）、`conf/`、`compose/` 占位目录及发布目录占位。
-  - `deploy/prod-template/env/`：公共环境变量样板（`prod.env`、`prod-blue.env`、`prod-green.env`、`staging.env`、`test.env`、`local.env.example`）。
-  - `deploy/prod-template/scripts/`：蓝绿全流程、切换、回滚与健康检查脚本。
-- **运行层（VPS）**：
-  - `/srv/prod/release/web` 存放最新构建产物。
-  - `/srv/prod-blue`、`/srv/prod-green` 存放各自版本的产物与运行时数据。
-  - Nginx 从模板渲染后挂载到 `/etc/nginx/conf.d/`。
-
-## 构建与切换流程
-1. **构建**：在 CI 或部署机拉取模板层，执行 `sh/01.sh` 完成前端构建、生成产物并将模板复制到运行层对应颜色目录。
-2. **预热与健康检查**：`auto-health-cron.sh` 或人工访问预热新版本。
-3. **切换流量**：执行 `sh/switch.sh` 将 Nginx upstream 指向新颜色；配置热加载或重载 Nginx 生效。
-4. **验证**：确认监控、日志正常，若异常执行回滚。
-
-## rollback 工作原理
-- 记录上一次的活跃颜色与版本。
-- 在检测到健康检查失败或手动执行 `rollback_web.sh` 时，将 Nginx upstream 指回旧版本，并还原对应的发布符号链接/配置。
-- 不重新构建，只复用上一次已存在的产物，确保秒级恢复。
-
-## Nginx 静态站点结构
-- **主配置**：`deploy/nginx/nginx.conf`（全局设置 + `conf.d` 引用）。
-- **唯一 server**：`deploy/nginx/conf.d/web.conf`（同时负责 80 → 443 跳转与反代 upstream）。
-- **上游模板**：`deploy/nginx/upstream-blue.conf` / `deploy/nginx/upstream-green.conf`（部署时仅拷贝目标颜色为 `/etc/nginx/upstream-active.conf`）。
-- **可选安全头**：`deploy/nginx/conf.d/security.conf`（HSTS、CSP 等）。
-
-## 目录说明（模板层）
+## 目录说明
 ```
 deploy/
-  ├─ nginx/
-  │  ├─ nginx.conf
-  │  ├─ mime.types
-  │  ├─ upstream-blue.conf
-  │  ├─ upstream-green.conf
-  │  └─ conf.d/
-  │      ├─ web.conf
-  │      └─ security.conf
-  ├─ prod-blue-template/
-  │  ├─ env/prod-blue.env
-  │  ├─ release/.gitkeep
-  │  ├─ source/.gitkeep
-  │  ├─ conf/.gitkeep
-  │  ├─ compose/docker-compose.yml
-  │  └─ scripts/.gitkeep
-  ├─ prod-green-template/
-  │  ├─ env/prod-green.env
-  │  ├─ release/.gitkeep
-  │  ├─ source/.gitkeep
-  │  ├─ conf/.gitkeep
-  │  ├─ compose/docker-compose.yml
-  │  └─ scripts/.gitkeep
-  └─ prod-template/
-     ├─ env/
-     │  ├─ prod.env
-     │  ├─ prod-blue.env
-     │  ├─ prod-green.env
-     │  ├─ staging.env
-     │  ├─ test.env
-     │  └─ local.env.example
-     ├─ compose/.gitkeep
-     ├─ conf/.gitkeep
-     └─ scripts/
-        ├─ 01.sh
-        ├─ rollback_web.sh
-        ├─ switch.sh
-        ├─ lockfile_fix.sh
-        ├─ verify_template_purity.sh
-        └─ auto-health-cron.sh
+  nginx/             # Nginx 全量配置（nginx.conf + conf.d/web.conf + security.conf）
+  pm2/               # PM2 配置（pm2-web.json，唯一进程 web，端口 3000）
+  scripts/           # 部署脚本（deploy_web.sh）
+  prod-template/     # 环境变量样板（env/prod.env）
 ```
 
-## 架构图（逻辑）
-```
-           GitHub: 模板层
-          ┌────────────────┐
-          │   nginx/       │
-          │   env/         │
-          │   prod-blue/   │
-          │   prod-green/  │
-          │   sh/          │
-          └────────┬───────┘
-                   │ 拉取 + 构建 (01.sh)
-                   ▼
-        ┌───────────────────────┐
-        │  阿里云 ECS / VPS    │
-        │  /srv/prod-blue       │
-        │  /srv/prod-green      │
-        │  /srv/prod/release/web│
-        └─────────┬────────────┘
-                  │ switch.sh / auto-health
-                  ▼
-              ┌───────────┐
-              │  Nginx    │
-              │  80→443   │
-              │  静态站   │
-              └───────────┘
-```
+## Nginx
+- `conf.d/web.conf`：唯一入口，80 → 443 跳转，全部流量反代到 `127.0.0.1:3000`。
+- `conf.d/security.conf`：可选安全头，按需复制到 `/etc/nginx/conf.d/`。
 
-以上模板可直接用于阿里云静态站蓝绿部署，保持模板层纯净，运行层可安全重复使用。
+## PM2
+- `pm2-web.json`：唯一进程 `web`，在 `/srv/prod/source/apps/web` 内以 `next start -p 3000` 运行。
+
+## GitHub Actions
+`/.github/workflows/deploy.yml`：推送到 `main` 自动将仓库上传到 VPS `/srv/srv`，然后执行 `deploy/scripts/deploy_web.sh` 完成部署。

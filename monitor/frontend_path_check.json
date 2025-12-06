@@ -4,8 +4,7 @@
   "checked_paths": [
     "./sh",
     "./source",
-    "./prod-blue",
-    "./prod-green"
+    "./deploy/prod-template"
   ],
   "issues": []
 }
