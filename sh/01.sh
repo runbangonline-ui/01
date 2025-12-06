@@ -158,6 +158,8 @@ rm -f /etc/nginx/conf.d/site.conf
 rm -f /etc/nginx/conf.d/default.conf
 rm -f /etc/nginx/conf.d/https-redirect.conf
 rm -f /etc/nginx/conf.d/40-site-https.conf
+# 清理可能存在的旧版 web.conf（确保仅使用 conf.d/web.conf）
+rm -f /etc/nginx/web.conf
 
 # 清理所有遗留 upstream（避免 duplicate upstream）
 rm -f /etc/nginx/upstream-blue.conf
