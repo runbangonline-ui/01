@@ -7,13 +7,13 @@ echo "=============================================="
 
 BASE=/srv
 REPO_ROOT=/srv/srv
-NGX_SRC="$REPO_ROOT/deploy/nginx"
-PM2_TEMPLATE_DIR="$REPO_ROOT/deploy/pm2"
-
 APP_DIR="$BASE/prod"
 SOURCE_DIR="$APP_DIR/source"
 RUNTIME_DIR="$APP_DIR/runtime"
 ENV_DIR="$APP_DIR/env"
+
+NGX_SRC="$REPO_ROOT/deploy/nginx"
+PM2_TEMPLATE_DIR="$REPO_ROOT/deploy/pm2"
 
 mkdir -p "$SOURCE_DIR" "$RUNTIME_DIR" "$ENV_DIR"
 
