@@ -16,7 +16,7 @@ jobs:
           username: root
           key: ${{ secrets.VPS_KEY }}
           source: "."
-          target: "/srv/srv/B2Bweb"
+          target: "/srv/srv"
 
       - name: Execute Deployment
         uses: appleboy/ssh-action@master
@@ -25,5 +25,4 @@ jobs:
           username: root
           key: ${{ secrets.VPS_KEY }}
           script: |
-            cd /srv/srv/B2Bweb
-            bash deploy/scripts/deploy_web.sh
+            bash /srv/srv/deploy/scripts/deploy_web.sh

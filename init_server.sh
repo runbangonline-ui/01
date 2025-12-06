@@ -16,7 +16,7 @@ rsync -av $TEMPLATE/nginx/ /etc/nginx/
 
 if [ -d "$BASE/prod/source/apps/web" ] && [ ! -f "$BASE/prod/source/apps/web/.env" ]; then
   echo "➡ 初始化 env ..."
-  cp $TEMPLATE/prod-template/env/prod.env $BASE/prod/source/apps/web/.env
+  cp $TEMPLATE/env/prod.env $BASE/prod/source/apps/web/.env
 fi
 
 echo "➡ 测试并重载 Nginx..."
