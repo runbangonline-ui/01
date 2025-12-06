@@ -11,6 +11,18 @@ PROD=$BASE/prod
 SRC=$PROD/source
 RUNTIME=$PROD/runtime
 
+require_cmd() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    echo "❌ 缺少依赖：$1 未安装，请先安装后再运行此脚本。"
+    exit 1
+  fi
+}
+
+require_cmd rsync
+require_cmd pnpm
+require_cmd pm2
+require_cmd nginx
+
 mkdir -p $SRC $RUNTIME
 
 echo "➡ 同步 source ..."
@@ -36,6 +48,7 @@ pm2 start "$RUNTIME/pm2-web.json"
 pm2 save
 
 echo "➡ 部署 Nginx ..."
+mkdir -p /etc/nginx/conf.d
 cp $REPO/deploy/nginx/nginx.conf /etc/nginx/nginx.conf
 cp $REPO/deploy/nginx/mime.types /etc/nginx/mime.types
 cp $REPO/deploy/nginx/upstream.conf /etc/nginx/upstream.conf
