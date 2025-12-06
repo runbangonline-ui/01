@@ -25,4 +25,8 @@ jobs:
           username: root
           key: ${{ secrets.VPS_KEY }}
           script: |
-            bash /srv/srv/deploy/scripts/deploy_web.sh
+            cd /srv/srv
+            if [ -d B2Bweb ]; then
+              cd B2Bweb
+            fi
+            bash deploy/scripts/deploy_web.sh
