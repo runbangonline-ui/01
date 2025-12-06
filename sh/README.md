@@ -1,14 +1,7 @@
-三个脚本联动说明（最终大厂级流程）
+部署与运维脚本（单环境 SSR）
 
-把github内容分发/复制/软连接到vps的/srv/和/etc/里初始化	bash /srv/srv/sh/01.sh	VPS初始化
+- 服务器初始化：`bash /srv/srv/init_server.sh`
+- 部署 SSR（Next.js + PM2 + Nginx）：`bash /srv/srv/deploy/scripts/deploy_web.sh`
+- 其他脚本如 `db_migrate.sh`、`check.sh` 等可根据需要单独执行。
 
-✔ 部署	bash /srv/srv/sh/deploy_web.sh	自动决定 blue/green → 构建 → 健康检查 成功后自动切换环境。
-
-✔ 手动切换（不构建）	bash /srv/srv/sh/switch.sh blue	
-
-✔ 手动切换（不构建）	bash /srv/srv/sh/switch.sh green	
-
-✔ 回滚	bash /srv/srv/sh/rollback_web.sh	自动切回上一个稳定环境。
-
-
-
+蓝绿切换、回滚等旧流程已删除，现仅保留最简单环境发布链路。

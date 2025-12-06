@@ -52,8 +52,7 @@ echo "➡ Creating /srv base structure..."
 mkdir -p /srv/srv
 mkdir -p /srv/logs
 mkdir -p /srv/monitor
-mkdir -p /srv/prod-blue
-mkdir -p /srv/prod-green
+mkdir -p /srv/prod
 
 echo "➡ /srv directories ensured."
 
