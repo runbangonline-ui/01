@@ -12,6 +12,7 @@ ACTIVE_FILE=/srv/monitor/active_env.json
 VERSION_FILE=/srv/monitor/active_version.json
 NGINX_TEMPLATE=$DEPLOY_ROOT/nginx
 RUNTIME_NGINX_DIR=/srv/nginx
+RUNTIME_ETC_CONF_D=/etc/nginx/conf.d
 
 parse_active_env() {
   if [ ! -f "$ACTIVE_FILE" ]; then
@@ -49,13 +50,62 @@ prepare_runtime_nginx_dir() {
   mkdir -p "$RUNTIME_NGINX_DIR/conf.d"
 }
 
+prepare_system_conf_d_dir() {
+  # 防止 /etc/nginx/conf.d 为坏链接、普通文件或缺失目录导致同步中断
+  if [ -L "$RUNTIME_ETC_CONF_D" ] && [ ! -e "$RUNTIME_ETC_CONF_D" ]; then
+    echo "⚠ 检测到坏链接：$RUNTIME_ETC_CONF_D，自动移除后重建目录"
+    rm -f "$RUNTIME_ETC_CONF_D"
+  elif [ -e "$RUNTIME_ETC_CONF_D" ] && [ ! -d "$RUNTIME_ETC_CONF_D" ]; then
+    echo "⚠ 检测到非目录路径：$RUNTIME_ETC_CONF_D，自动移除后重建目录"
+    rm -rf "$RUNTIME_ETC_CONF_D"
+  fi
+
+  mkdir -p "$RUNTIME_ETC_CONF_D"
+}
+
+pick_env_template() {
+  if [ -f "$DEPLOY_ROOT/prod-template/env/prod.env" ]; then
+    echo "$DEPLOY_ROOT/prod-template/env/prod.env"
+    return
+  fi
+
+  if [ -f "$DEPLOY_ROOT/prod-template/env/local.env.example" ]; then
+    echo "$DEPLOY_ROOT/prod-template/env/local.env.example"
+    return
+  fi
+
+  return 1
+}
+
+ensure_prod_env_files() {
+  local env_dir="$DEPLOY_ROOT/prod-template/env"
+  local blue_file="$env_dir/prod-blue.env"
+  local green_file="$env_dir/prod-green.env"
+  local template_file
+
+  template_file=$(pick_env_template) || {
+    echo "❌ 缺少 env 模板：请至少提供 deploy/prod-template/env/prod.env 或 local.env.example"
+    exit 1
+  }
+
+  if [ ! -f "$blue_file" ]; then
+    echo "⚠ 缺少 prod-blue.env，自动从 $(basename "$template_file") 生成"
+    cp "$template_file" "$blue_file"
+  fi
+
+  if [ ! -f "$green_file" ]; then
+    echo "⚠ 缺少 prod-green.env，自动从 $(basename "$template_file") 生成"
+    cp "$template_file" "$green_file"
+  fi
+}
+
 sync_nginx_templates() {
   echo "➡ 同步 Nginx 模板（模板层 -> 运行层，可重复执行）..."
   prepare_runtime_nginx_dir
   rsync -a --delete "$NGINX_TEMPLATE/" "$RUNTIME_NGINX_DIR/"
 
   # 与常见系统 Nginx include /etc/nginx/conf.d/*.conf 保持兼容
-  mkdir -p /etc/nginx/conf.d
+  prepare_system_conf_d_dir
 
   # 说明：下面 3 个文件会被模板覆盖到 /etc/nginx/conf.d/
   local managed_confs=(
@@ -66,9 +116,9 @@ sync_nginx_templates() {
 
   echo "➡ 覆盖 /etc/nginx/conf.d 下的模板托管文件：${managed_confs[*]}"
 
-  cp "$RUNTIME_NGINX_DIR/conf.d/zzjt.net.conf" /etc/nginx/conf.d/zzjt.net.conf
-  cp "$RUNTIME_NGINX_DIR/conf.d/rbjtglobal.com.conf" /etc/nginx/conf.d/rbjtglobal.com.conf
-  cp "$RUNTIME_NGINX_DIR/upstream-active.conf" /etc/nginx/conf.d/upstream-active.conf
+  install -m 0644 "$RUNTIME_NGINX_DIR/conf.d/zzjt.net.conf" "$RUNTIME_ETC_CONF_D/zzjt.net.conf"
+  install -m 0644 "$RUNTIME_NGINX_DIR/conf.d/rbjtglobal.com.conf" "$RUNTIME_ETC_CONF_D/rbjtglobal.com.conf"
+  install -m 0644 "$RUNTIME_NGINX_DIR/upstream-active.conf" "$RUNTIME_ETC_CONF_D/upstream-active.conf"
 }
 
 ACTIVE=$(parse_active_env)
@@ -89,6 +139,8 @@ mkdir -p "$TARGET_DIR"
 
 echo "➡ 同步模板..."
 rsync -a --delete "$DEPLOY_ROOT/prod-template/" "$TARGET_DIR/"
+
+ensure_prod_env_files
 
 echo "➡ 复制 source 代码..."
 rsync -a "$REPO_ROOT/source/" "$TARGET_DIR/source/"
