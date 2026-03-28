@@ -2,7 +2,7 @@
 set -e
 
 echo "=============================================="
-echo " RBJT Global — Blue-Green Deploy (v11)"
+echo " RBJT Global — Blue-Green Deploy (v12)"
 echo "=============================================="
 
 BASE=/srv
@@ -11,6 +11,7 @@ DEPLOY_ROOT=$REPO_ROOT/deploy
 ACTIVE_FILE=/srv/monitor/active_env.json
 VERSION_FILE=/srv/monitor/active_version.json
 NGINX_TEMPLATE=$DEPLOY_ROOT/nginx
+RUNTIME_NGINX_DIR=/srv/nginx
 
 parse_active_env() {
   if [ ! -f "$ACTIVE_FILE" ]; then
@@ -33,6 +34,17 @@ parse_active_env() {
   fi
 
   echo "$value"
+}
+
+sync_nginx_templates() {
+  echo "➡ 同步 Nginx 模板（模板层 -> 运行层）..."
+  mkdir -p "$RUNTIME_NGINX_DIR/conf.d"
+  rsync -a --delete "$NGINX_TEMPLATE/" "$RUNTIME_NGINX_DIR/"
+
+  # 与常见系统 Nginx include /etc/nginx/conf.d/*.conf 保持兼容
+  mkdir -p /etc/nginx/conf.d
+  cp "$RUNTIME_NGINX_DIR/conf.d/zzjt.net.conf" /etc/nginx/conf.d/zzjt.net.conf
+  cp "$RUNTIME_NGINX_DIR/conf.d/rbjtglobal.com.conf" /etc/nginx/conf.d/rbjtglobal.com.conf
 }
 
 ACTIVE=$(parse_active_env)
@@ -79,14 +91,14 @@ GIT_COMMIT=$(cd "$REPO_ROOT" && git rev-parse --short HEAD 2>/dev/null || echo "
 BUILD_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 VERSION="$GIT_COMMIT-$BUILD_TIME"
 
-VERSION_JSON=$(cat <<EOF
+VERSION_JSON=$(cat <<JSON
 {
   "active": "prod-$TARGET",
   "version": "$VERSION",
   "commit": "$GIT_COMMIT",
   "built_at": "$BUILD_TIME"
 }
-EOF
+JSON
 )
 
 echo "$VERSION_JSON" > "$TARGET_DIR/version.json"
@@ -99,12 +111,14 @@ ln -sfn "$TARGET_DIR" "$BASE/prod-active"
 
 echo "➡ 更新 Nginx upstream 至 prod-$TARGET..."
 ln -sfn "$NGINX_TEMPLATE/upstream-$TARGET.conf" "$NGINX_TEMPLATE/upstream-active.conf"
-cp "$NGINX_TEMPLATE/upstream-active.conf" /etc/nginx/conf.d/upstream-active.conf
+
+sync_nginx_templates
+cp "$RUNTIME_NGINX_DIR/upstream-active.conf" /etc/nginx/conf.d/upstream-active.conf
 
 echo "➡ 自动生成回滚脚本..."
 ROLLBACK_SCRIPT=/srv/monitor/rollback_latest.sh
 
-cat > "$ROLLBACK_SCRIPT" <<EOF
+cat > "$ROLLBACK_SCRIPT" <<EOS
 #!/usr/bin/env bash
 set -e
 
@@ -118,7 +132,7 @@ $PREV_VERSION_JSON
 JSON
 nginx -t && systemctl reload nginx
 echo "✔ 已回滚至 prod-$ACTIVE"
-EOF
+EOS
 chmod +x "$ROLLBACK_SCRIPT"
 
 echo "➡ 重载 Nginx..."
