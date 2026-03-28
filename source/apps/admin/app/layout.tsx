@@ -1,48 +1,42 @@
 import "../globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { baseMetadata } from "./seo/siteMetadata";
+import Link from "next/link";
 
-export const metadata: Metadata = baseMetadata;
-
-type NavItem = {
-  href: string;
-  label: string;
+export const metadata: Metadata = {
+  title: "RBJT 自动报价系统 V1",
+  description: "面向外贸业务的自动报价中台",
 };
 
-const nav: NavItem[] = [
-  { href: "/", label: "Home" },
-  { href: "/en/solutions", label: "Solutions" },
-  { href: "/en/products", label: "Products" },
-  { href: "/en/pricing", label: "Pricing" },
-  { href: "/en/docs", label: "Docs" },
+const nav = [
+  { href: "/", label: "仪表盘" },
+  { href: "/customers", label: "客户管理" },
+  { href: "/products", label: "产品库" },
+  { href: "/rules", label: "报价规则" },
+  { href: "/quotes", label: "报价记录" },
+  { href: "/quotes/new", label: "新建报价" },
+  { href: "/templates", label: "模板管理" },
+  { href: "/settings", label: "系统设置" },
 ];
 
-// 简单版 AppShell，替代原来的 @rbjt/ui.AppLayout
-function AppShell({ nav, children }: { nav: NavItem[]; children: ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-white text-slate-900">
-        <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur">
-          <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-            <div className="font-semibold tracking-tight">RBJT Global</div>
-            <ul className="flex gap-4 text-sm">
+    <html lang="zh-CN">
+      <body className="bg-slate-100 text-slate-900">
+        <div className="min-h-screen grid grid-cols-[220px_1fr]">
+          <aside className="bg-slate-900 text-slate-100 p-4">
+            <h1 className="text-lg font-semibold mb-6">RBJT Quote V1</h1>
+            <nav className="space-y-2">
               {nav.map((item) => (
-                <li key={item.href}>
-                  <a href={item.href} className="hover:text-blue-600">
-                    {item.label}
-                  </a>
-                </li>
+                <Link key={item.href} href={item.href} className="block rounded px-3 py-2 text-sm hover:bg-slate-800">
+                  {item.label}
+                </Link>
               ))}
-            </ul>
-          </nav>
-        </header>
-        <main className="pt-16">{children}</main>
+            </nav>
+          </aside>
+          <main className="p-6">{children}</main>
+        </div>
       </body>
     </html>
   );
-}
-
-export default function RootLayout({ children }: { children: ReactNode }) {
-  return <AppShell nav={nav}>{children}</AppShell>;
 }
