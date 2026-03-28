@@ -39,5 +39,25 @@ jobs:
             ./ \
             ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/srv/srv/
 
+      # 6) 同步完成后执行 VPS 部署逻辑
+      - name: Run deploy script on VPS
+        run: |
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} 'bash -se' <<'EOF'
+          set -euxo pipefail
+
+          cd /srv/srv
+          git config --global --add safe.directory /srv/srv || true
+          git remote set-url origin git@github.com:runbangonline-ui/B2Bweb.git || true
+
+          # env 自动补齐
+          cd /srv/srv/deploy/prod-template/env
+          [ -f prod-blue.env ] || cp -f prod.env prod-blue.env
+          [ -f prod-green.env ] || cp -f prod.env prod-green.env
+
+          # 执行部署
+          cd /srv/srv
+          bash /srv/srv/deploy/prod-template/scripts/01.sh
+          EOF
+
       - name: Done
         run: echo "🎉 GitHub Repo has been synced to VPS:/srv/srv/"
