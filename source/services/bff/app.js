@@ -19,7 +19,8 @@ const SERVICES = {
   user: process.env.USER_URL || 'http://user-service:4100',
   product: process.env.PRODUCT_URL || 'http://product-service:4100',
   order: process.env.ORDER_URL || 'http://order-service:4100',
-  payment: process.env.PAYMENT_URL || 'http://payment-service:4100'
+  payment: process.env.PAYMENT_URL || 'http://payment-service:4100',
+  quotation: process.env.QUOTATION_URL || 'http://quotation-service:4100'
 };
 
 // ============================
@@ -186,6 +187,27 @@ app.post('/api/payment/pay', authMiddleware, async (req, res) => {
     const { data } = await axios.post(`${SERVICES.payment}/pay`, req.body, {
       headers: authHeader(req)
     });
+    res.json(data);
+  } catch (e) {
+    forwardError(res, e);
+  }
+});
+
+// ============================
+// Quote
+// ============================
+app.post('/api/quotes/calculate', async (req, res) => {
+  try {
+    const { data } = await axios.post(`${SERVICES.quotation}/quotes/calculate`, req.body);
+    res.json(data);
+  } catch (e) {
+    forwardError(res, e);
+  }
+});
+
+app.get('/api/quotes/:requestNo', async (req, res) => {
+  try {
+    const { data } = await axios.get(`${SERVICES.quotation}/quotes/${req.params.requestNo}`);
     res.json(data);
   } catch (e) {
     forwardError(res, e);
