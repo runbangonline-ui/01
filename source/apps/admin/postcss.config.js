@@ -1,7 +1,6 @@
-import tailwindcss from "@tailwindcss/postcss";
-
-export default {
+module.exports = {
   plugins: {
-    tailwindcss,
+    tailwindcss: {},
+    autoprefixer: {},
   },
 };
