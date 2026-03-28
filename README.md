@@ -2,6 +2,17 @@
 
 本仓库是 **模板层（GitHub）**，用于在阿里云环境下快速搭建静态站点的蓝绿部署。模板层保持纯净：只存放 Nginx 配置、环境变量样板和发布脚本，不包含任何构建产物或运行时数据。
 
+## 域名与 IP 口径（必须统一）
+- 当前正在使用的 Hostinger 海外 VPS 公网 IPv4：`31.220.60.129`
+- 已放弃使用的旧虚拟主机 IP：`211.149.239.124`
+- Hostinger 托管套餐页面显示的 FTP IP：`195.179.239.238`（仅用于 FTP 连接，不作为网站 DNS 指向目标）
+
+**DNS 最终指向要求：**
+- `zzjt.net` → `31.220.60.129`
+- `rbjtglobal.com` → `31.220.60.129`
+
+> 注意：在 Nginx、部署脚本、文档、注释和运维说明中，禁止把 `195.179.239.238` 当作旧虚拟主机 IP 或网站访问目标 IP。
+
 ## 蓝绿部署概览
 - **Blue / Green**：两套独立的站点目录（`deploy/prod-blue-template/`、`deploy/prod-green-template/`），只在模板层保留环境与配置骨架；真正的代码、构建产物在运行层生成。
 - **切换方式**：通过 Nginx upstream 指向当前活跃版本；`deploy/prod-template/scripts/switch.sh` 支持手动切换，`deploy/prod-template/scripts/auto-health-cron.sh` 结合健康检查可自动回退。
