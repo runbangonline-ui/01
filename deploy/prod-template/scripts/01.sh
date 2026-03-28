@@ -2,7 +2,7 @@
 set -e
 
 echo "=============================================="
-echo " RBJT Global — Blue-Green Deploy (v12)"
+echo " RBJT Global — Blue-Green Deploy (v13)"
 echo "=============================================="
 
 BASE=/srv
@@ -36,15 +36,39 @@ parse_active_env() {
   echo "$value"
 }
 
-sync_nginx_templates() {
-  echo "➡ 同步 Nginx 模板（模板层 -> 运行层）..."
+prepare_runtime_nginx_dir() {
+  # 防止 /srv/nginx 为坏链接、普通文件或缺失目录导致部署中断
+  if [ -L "$RUNTIME_NGINX_DIR" ] && [ ! -e "$RUNTIME_NGINX_DIR" ]; then
+    echo "⚠ 检测到坏链接：$RUNTIME_NGINX_DIR，自动移除后重建目录"
+    rm -f "$RUNTIME_NGINX_DIR"
+  elif [ -e "$RUNTIME_NGINX_DIR" ] && [ ! -d "$RUNTIME_NGINX_DIR" ]; then
+    echo "⚠ 检测到非目录路径：$RUNTIME_NGINX_DIR，自动移除后重建目录"
+    rm -rf "$RUNTIME_NGINX_DIR"
+  fi
+
   mkdir -p "$RUNTIME_NGINX_DIR/conf.d"
+}
+
+sync_nginx_templates() {
+  echo "➡ 同步 Nginx 模板（模板层 -> 运行层，可重复执行）..."
+  prepare_runtime_nginx_dir
   rsync -a --delete "$NGINX_TEMPLATE/" "$RUNTIME_NGINX_DIR/"
 
   # 与常见系统 Nginx include /etc/nginx/conf.d/*.conf 保持兼容
   mkdir -p /etc/nginx/conf.d
+
+  # 说明：下面 3 个文件会被模板覆盖到 /etc/nginx/conf.d/
+  local managed_confs=(
+    "zzjt.net.conf"
+    "rbjtglobal.com.conf"
+    "upstream-active.conf"
+  )
+
+  echo "➡ 覆盖 /etc/nginx/conf.d 下的模板托管文件：${managed_confs[*]}"
+
   cp "$RUNTIME_NGINX_DIR/conf.d/zzjt.net.conf" /etc/nginx/conf.d/zzjt.net.conf
   cp "$RUNTIME_NGINX_DIR/conf.d/rbjtglobal.com.conf" /etc/nginx/conf.d/rbjtglobal.com.conf
+  cp "$RUNTIME_NGINX_DIR/upstream-active.conf" /etc/nginx/conf.d/upstream-active.conf
 }
 
 ACTIVE=$(parse_active_env)
@@ -60,27 +84,27 @@ echo "➡ 本次构建目标：$TARGET"
 TARGET_DIR="$BASE/prod-$TARGET"
 
 echo "➡ 清理旧版本..."
-rm -rf $TARGET_DIR
-mkdir -p $TARGET_DIR
+rm -rf "$TARGET_DIR"
+mkdir -p "$TARGET_DIR"
 
 echo "➡ 同步模板..."
-rsync -a --delete $DEPLOY_ROOT/prod-template/ $TARGET_DIR/
+rsync -a --delete "$DEPLOY_ROOT/prod-template/" "$TARGET_DIR/"
 
 echo "➡ 复制 source 代码..."
-rsync -a $REPO_ROOT/source/ $TARGET_DIR/source/
+rsync -a "$REPO_ROOT/source/" "$TARGET_DIR/source/"
 
 echo "➡ 复制 env..."
-cp $DEPLOY_ROOT/prod-template/env/prod-$TARGET.env $TARGET_DIR/env/.env
+cp "$DEPLOY_ROOT/prod-template/env/prod-$TARGET.env" "$TARGET_DIR/env/.env"
 
 echo "➡ 开始构建前端..."
-cd $TARGET_DIR/source/apps/web
+cd "$TARGET_DIR/source/apps/web"
 pnpm install --no-frozen-lockfile
 pnpm build
 
 echo "➡ 覆盖 release/web（阿里云风格）"
-rm -rf $TARGET_DIR/release/web
-mkdir -p $TARGET_DIR/release/web
-cp -r out/* $TARGET_DIR/release/web/
+rm -rf "$TARGET_DIR/release/web"
+mkdir -p "$TARGET_DIR/release/web"
+cp -r out/* "$TARGET_DIR/release/web/"
 
 echo "➡ 健康检查构建产物..."
 curl -sf http://localhost/test || { echo "❌ 构建失败"; exit 1; }
@@ -113,7 +137,6 @@ echo "➡ 更新 Nginx upstream 至 prod-$TARGET..."
 ln -sfn "$NGINX_TEMPLATE/upstream-$TARGET.conf" "$NGINX_TEMPLATE/upstream-active.conf"
 
 sync_nginx_templates
-cp "$RUNTIME_NGINX_DIR/upstream-active.conf" /etc/nginx/conf.d/upstream-active.conf
 
 echo "➡ 自动生成回滚脚本..."
 ROLLBACK_SCRIPT=/srv/monitor/rollback_latest.sh
