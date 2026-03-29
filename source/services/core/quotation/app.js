@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const mysql = require('mysql2/promise');
 const { calculateQuote } = require('./lib/pricingEngine');
+const { buildQuoteMessage } = require('./lib/messageTemplate');
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -65,21 +66,32 @@ app.post('/quotes/calculate', async (req, res) => {
     const {
       customer_name,
       customer_email,
+      customer_whatsapp,
       destination_country,
       incoterm,
       quote_currency = 'USD',
       exchange_rate_to_usd = 1,
       template_code = 'RBJT_STD_V1',
       lane_code = null,
+      source_site = 'unknown',
+      source_page = null,
+      contact_channel = 'email',
       profit_rate,
       remarks,
       items = [],
     } = req.body || {};
 
-    if (!customer_name || !customer_email || !destination_country || !incoterm) {
+    if (!customer_name || !destination_country || !incoterm) {
       return res.status(400).json({
         status: 'error',
-        message: 'customer_name, customer_email, destination_country, incoterm are required',
+        message: 'customer_name, destination_country, incoterm are required',
+      });
+    }
+
+    if (!customer_email && !customer_whatsapp) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'customer_email or customer_whatsapp is required',
       });
     }
 
@@ -92,17 +104,22 @@ app.post('/quotes/calculate', async (req, res) => {
     const requestNo = buildRequestNo();
     const [requestResult] = await conn.query(
       `INSERT INTO quote_requests (
-        request_no, customer_name, customer_email, destination_country, incoterm, exchange_rate_to_usd, quote_currency,
-        status, remarks
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, 'draft', ?)`,
+        request_no, customer_name, customer_email, customer_whatsapp,
+        destination_country, incoterm, exchange_rate_to_usd, quote_currency,
+        source_site, source_page, contact_channel, status, remarks
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?)`,
       [
         requestNo,
         customer_name,
-        customer_email,
+        customer_email || null,
+        customer_whatsapp || null,
         destination_country,
         incoterm,
         exchange_rate_to_usd,
         quote_currency,
+        source_site,
+        source_page,
+        contact_channel,
         remarks || null,
       ]
     );
@@ -171,14 +188,42 @@ app.post('/quotes/calculate', async (req, res) => {
     );
 
     await conn.query(`UPDATE quote_requests SET status='calculated' WHERE id=?`, [quoteRequestId]);
+    await conn.query(
+      `INSERT INTO quote_sync_outbox (quote_request_id, provider, payload, sync_status)
+       VALUES (?, 'odoo', ?, 'pending')`,
+      [
+        quoteRequestId,
+        JSON.stringify({
+          request_no: requestNo,
+          source_site,
+          customer_name,
+          customer_email,
+          customer_whatsapp,
+          destination_country,
+          incoterm,
+          quote_total_usd: quote.quoteTotalUsd,
+        }),
+      ]
+    );
 
     await conn.commit();
+
+    const message = buildQuoteMessage({
+      customerName: customer_name,
+      items,
+      quote,
+      lane,
+      requestNo,
+      sourceSite: source_site,
+    });
+
     res.json({
       status: 'ok',
       quote_request_id: quoteRequestId,
       quote_result_id: quoteResult.insertId,
       request_no: requestNo,
       lane_used: lane ? lane.lane_code : 'template_fallback',
+      quick_reply_message: message,
       quote,
     });
   } catch (e) {
@@ -192,7 +237,8 @@ app.post('/quotes/calculate', async (req, res) => {
 app.get('/quotes/:requestNo', async (req, res) => {
   try {
     const [rows] = await pool.query(
-      `SELECT qr.request_no, qr.customer_name, qr.customer_email, qr.destination_country, qr.incoterm,
+      `SELECT qr.request_no, qr.customer_name, qr.customer_email, qr.customer_whatsapp,
+              qr.destination_country, qr.incoterm, qr.source_site, qr.source_page,
               qr.quote_currency, qr.status, qr.created_at,
               qres.quote_total_usd, qres.quote_total_local, qres.avg_unit_price_local, qres.formula_snapshot
        FROM quote_requests qr
