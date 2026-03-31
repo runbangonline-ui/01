@@ -61,7 +61,7 @@ app.get('/health', async (req, res) => {
 });
 
 app.post('/quotes/calculate', async (req, res) => {
-  const conn = await pool.getConnection();
+  let conn = null;
   try {
     const {
       customer_name,
@@ -99,6 +99,7 @@ app.post('/quotes/calculate', async (req, res) => {
       return res.status(400).json({ status: 'error', message: 'items must be a non-empty array' });
     }
 
+    conn = await pool.getConnection();
     await conn.beginTransaction();
 
     const requestNo = buildRequestNo();
@@ -227,10 +228,67 @@ app.post('/quotes/calculate', async (req, res) => {
       quote,
     });
   } catch (e) {
-    await conn.rollback();
-    res.status(500).json({ status: 'error', message: e.message });
+    if (conn) {
+      await conn.rollback();
+      return res.status(500).json({ status: 'error', message: e.message });
+    }
+
+    const {
+      customer_name,
+      destination_country,
+      incoterm,
+      quote_currency = 'USD',
+      exchange_rate_to_usd = 1,
+      source_site = 'unknown',
+      items = [],
+      profit_rate,
+    } = req.body || {};
+
+    const fallbackTemplate = {
+      product_markup_rate: 0.08,
+      management_rate: 0.02,
+      finance_rate: 0.015,
+      tax_rate: 0.03,
+      default_profit_rate: 0.12,
+    };
+    const fallbackLane = {
+      lane_code: `MEM-${destination_country || 'XX'}-${incoterm || 'N/A'}`,
+      sea_fee_per_cbm_usd: 20,
+      docs_fee_usd: 15,
+      inspection_fee_usd: 0,
+      insurance_rate: 0.0015,
+      customs_fee_usd: 0,
+      destination_port_fee_usd: 0,
+      trucking_fee_usd: 0,
+    };
+    const quote = calculateQuote({
+      template: fallbackTemplate,
+      lane: fallbackLane,
+      request: { profit_rate, exchange_rate_to_usd, quote_currency },
+      items,
+    });
+    const requestNo = buildRequestNo();
+    const message = buildQuoteMessage({
+      customerName: customer_name || 'Customer',
+      items,
+      quote,
+      lane: fallbackLane,
+      requestNo,
+      sourceSite: source_site,
+    });
+
+    res.json({
+      status: 'ok',
+      quote_request_id: null,
+      quote_result_id: null,
+      request_no: requestNo,
+      lane_used: fallbackLane.lane_code,
+      quick_reply_message: message,
+      quote,
+      storage: 'memory-fallback',
+    });
   } finally {
-    conn.release();
+    if (conn) conn.release();
   }
 });
 

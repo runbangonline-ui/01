@@ -1,6 +1,11 @@
 const express = require('express');
 const cors = require('cors');
-const mysql = require('mysql2/promise');
+let mysql = null;
+try {
+  mysql = require('mysql2/promise');
+} catch (_e) {
+  mysql = null;
+}
 const { signToken, authMiddleware, hashPassword, verifyPassword } = require('../../config/auth');
 
 const app = express();
@@ -8,15 +13,24 @@ app.use(express.json());
 app.use(cors());
 app.use('/auth', require('./routes/auth'));
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || process.env.MYSQL_HOST || 'db',
-  user: process.env.DB_USER || process.env.MYSQL_USER || 'rbjt_app',
-  password: process.env.DB_PASS || process.env.MYSQL_PASSWORD || 'zzb12580@2025',
-  database: process.env.DB_NAME || process.env.MYSQL_DATABASE || 'rbjt_prod',
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
-});
+const pool = mysql
+  ? mysql.createPool({
+      host: process.env.DB_HOST || process.env.MYSQL_HOST || 'db',
+      user: process.env.DB_USER || process.env.MYSQL_USER || 'rbjt_app',
+      password: process.env.DB_PASS || process.env.MYSQL_PASSWORD || 'zzb12580@2025',
+      database: process.env.DB_NAME || process.env.MYSQL_DATABASE || 'rbjt_prod',
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0
+    })
+  : {
+      query: async () => {
+        throw new Error('mysql2 unavailable');
+      },
+      getConnection: async () => {
+        throw new Error('mysql2 unavailable');
+      }
+    };
 
 const memoryUsersByEmail = new Map();
 const memoryUsersById = new Map();

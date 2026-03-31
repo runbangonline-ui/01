@@ -105,6 +105,10 @@ app.get("/health", (req, res) => {
   });
 });
 
+app.get("/", (_req, res) => {
+  res.type("html").send("<html><body><h1>RBJT Gateway</h1><p>Service is running.</p></body></html>");
+});
+
 app.use((req, res) => {
   res.status(404).json({ error: "Not found" });
 });
