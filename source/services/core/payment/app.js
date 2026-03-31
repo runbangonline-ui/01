@@ -67,7 +67,7 @@ app.post('/pay', authMiddleware, async (req, res) => {
   }
 });
 
-const port = process.env.PORT || 4100;
+const port = process.env.PORT || 4104;
 app.listen(port, () => {
   console.log('RBJT Global payment-service listening on port ' + port);
 });

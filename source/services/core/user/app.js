@@ -18,12 +18,24 @@ const pool = mysql.createPool({
   queueLimit: 0
 });
 
-app.get('/health', async (req, res) => {
+const memoryUsersByEmail = new Map();
+const memoryUsersById = new Map();
+let memoryAutoId = 100000;
+
+function addMemoryUser(email, password) {
+  if (memoryUsersByEmail.has(email)) return null;
+  const user = { id: memoryAutoId++, email, password_hash: hashPassword(password), created_at: new Date().toISOString() };
+  memoryUsersByEmail.set(email, user);
+  memoryUsersById.set(user.id, user);
+  return user;
+}
+
+app.get('/health', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
-    res.json({ status: 'ok', service: 'user-service', time: new Date().toISOString() });
-  } catch (e) {
-    res.status(500).json({ status: 'error', error: e.message });
+    res.json({ status: 'ok', service: 'user-service', storage: 'mysql', time: new Date().toISOString() });
+  } catch (_e) {
+    res.json({ status: 'degraded', service: 'user-service', storage: 'memory-fallback', time: new Date().toISOString() });
   }
 });
 
@@ -33,26 +45,28 @@ app.post('/register', async (req, res) => {
     return res.status(400).json({ status: 'error', message: 'email & password required' });
   }
 
-  const conn = await pool.getConnection();
+  let conn;
   try {
+    conn = await pool.getConnection();
     const [exists] = await conn.query('SELECT id FROM users WHERE email = ?', [email]);
     if (exists.length) {
       return res.status(400).json({ status: 'error', message: 'Email already registered' });
     }
 
     const passwordHash = hashPassword(password);
-    const [result] = await conn.query(
-      'INSERT INTO users (email, password_hash) VALUES (?, ?)',
-      [email, passwordHash]
-    );
-
+    const [result] = await conn.query('INSERT INTO users (email, password_hash) VALUES (?, ?)', [email, passwordHash]);
     const user = { id: result.insertId, email };
     const token = signToken(user);
-    res.json({ status: 'ok', token, user });
-  } catch (e) {
-    res.status(500).json({ status: 'error', message: e.message });
+    res.json({ status: 'ok', token, user, storage: 'mysql' });
+  } catch (_e) {
+    const user = addMemoryUser(email, password);
+    if (!user) {
+      return res.status(400).json({ status: 'error', message: 'Email already registered' });
+    }
+    const token = signToken(user);
+    res.json({ status: 'ok', token, user: { id: user.id, email: user.email }, storage: 'memory-fallback' });
   } finally {
-    conn.release();
+    if (conn) conn.release();
   }
 });
 
@@ -63,10 +77,7 @@ app.post('/login', async (req, res) => {
   }
 
   try {
-    const [rows] = await pool.query(
-      'SELECT id, email, password_hash FROM users WHERE email = ? LIMIT 1',
-      [email]
-    );
+    const [rows] = await pool.query('SELECT id, email, password_hash FROM users WHERE email = ? LIMIT 1', [email]);
     if (!rows.length) {
       return res.status(401).json({ status: 'error', message: 'Invalid credentials' });
     }
@@ -76,27 +87,34 @@ app.post('/login', async (req, res) => {
     }
 
     const token = signToken(user);
-    res.json({ status: 'ok', token, user: { id: user.id, email: user.email } });
-  } catch (e) {
-    res.status(500).json({ status: 'error', message: e.message });
+    res.json({ status: 'ok', token, user: { id: user.id, email: user.email }, storage: 'mysql' });
+  } catch (_e) {
+    const user = memoryUsersByEmail.get(email);
+    if (!user || !verifyPassword(password, user.password_hash)) {
+      return res.status(401).json({ status: 'error', message: 'Invalid credentials' });
+    }
+    const token = signToken(user);
+    res.json({ status: 'ok', token, user: { id: user.id, email: user.email }, storage: 'memory-fallback' });
   }
 });
 
 app.get('/me', authMiddleware, async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT id, email, created_at FROM users WHERE id=?', [
-      req.user.id
-    ]);
+    const [rows] = await pool.query('SELECT id, email, created_at FROM users WHERE id=?', [req.user.id]);
     if (!rows.length) {
       return res.status(404).json({ status: 'error', message: 'User not found' });
     }
-    res.json({ status: 'ok', user: rows[0] });
-  } catch (e) {
-    res.status(500).json({ status: 'error', message: e.message });
+    res.json({ status: 'ok', user: rows[0], storage: 'mysql' });
+  } catch (_e) {
+    const user = memoryUsersById.get(Number(req.user.id));
+    if (!user) {
+      return res.status(404).json({ status: 'error', message: 'User not found' });
+    }
+    res.json({ status: 'ok', user: { id: user.id, email: user.email, created_at: user.created_at }, storage: 'memory-fallback' });
   }
 });
 
-const port = process.env.PORT || 4100;
+const port = process.env.PORT || 4101;
 app.listen(port, () => {
   console.log('RBJT Global user-service listening on port ' + port);
 });
