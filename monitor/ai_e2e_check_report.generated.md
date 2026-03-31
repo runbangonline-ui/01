@@ -1,40 +1,23 @@
-# RBJT Global AI 自动巡检报告（v1.1）
+# RBJT Global – 自动化 E2E 健康检查报告
+生成时间：2026-03-29T16:02:35Z
+BASE_URL：http://127.0.0.1:9000
 
-## 元信息
-- 生成时间：`2025-11-24T13:03:46+00:00`
-- 执行环境：`prod`
-- BFF：`https://rbjtglobal.com`
-- Gateway：`https://rbjtglobal.com`
-- 巡检 ID：`1763989425`
-- 测试账号：`ai-check-user_1763989425@example.com`
+### Gateway：✅ 正常
+### Frontend：❌ 无响应
+### 注册：✅ 成功（tester_1774800155@example.com）
+### 登录：✅ 成功
+### 加购：❌ 失败
+```json
+{"status":"error","message":"fetch failed"}
+```
+### 下单：❌ 失败
+```json
+{"status":"error","message":"fetch failed"}
+```
+### 报价：❌ 失败
+```json
+{"status":"error","message":"fetch failed"}
+```
 
-## 健康检查
-| 服务      | 状态    | 说明 |
-|----------|---------|------|
-| 首页     | ok | HTTP: 307 |
-| Gateway  | fail | /gateway/health |
-| BFF      | fail | /bff/health |
-| user     | fail | /user/health |
-| product  | ok | /product/health |
-| order    | fail | /order/health |
-| payment  | fail | /payment/health |
-| shipping | fail | /shipping/health |
-
-## 业务链路
-- 注册：`fail`（userId: ）
-- 登录：`fail`
-- 购物车/选品：`fail`（productId: ）
-- 下单：`fail`（orderId: ）
-- 标记支付：`fail`（paymentId: ）
-- 发货：`fail`（shipmentId: ）
-- 订单详情查询：`skipped`
-- 支付状态查询：`skipped`
-- 物流状态查询：`skipped`
-
-## 数据库校验（占位）
-- users 表：`TODO: Codex 接入 MySQL 查询 users 表计数`
-- orders 表：`TODO: Codex 接入 MySQL 查询 orders 表计数`
-
-## 结论
-- 总体状态：`fail`
-- 备注：`Codex 可根据本报告逐项打通接口与链路，直至所有步骤为 ok`
+---
+检查完成，JSON：/workspace/B2Bweb/monitor/ai_e2e_check_summary.json

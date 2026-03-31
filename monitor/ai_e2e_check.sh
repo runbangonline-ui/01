@@ -1,171 +1,179 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 ############################################################
-# RBJT Global – Full E2E Health Checker
-# 修复版：绝对路径 + 稳定输出 + 自愈机制
+# RBJT Global – Full E2E Health Checker (local-friendly)
 ############################################################
 
-# 永远切到安全目录，避免 getcwd 爆炸
-cd /srv/repo || cd /
-
-# 输出路径（统一写在 prod 环境下）
-REPORT_DIR="/srv/prod/monitor"
+BASE_URL="${BASE_URL:-http://127.0.0.1:9000}"
+REPORT_DIR="${REPORT_DIR:-$(pwd)/monitor}"
 REPORT_MD="$REPORT_DIR/ai_e2e_check_report.generated.md"
 REPORT_JSON="$REPORT_DIR/ai_e2e_check_summary.json"
 
-# 确保目录存在
 mkdir -p "$REPORT_DIR"
+: > "$REPORT_MD"
 
-############################################################
-# 工具函数
-############################################################
-log() {
-    echo -e "[INFO] $1"
-}
+log() { echo -e "[INFO] $1"; }
+fail() { echo -e "[ERROR] $1"; }
+write_md() { echo -e "$1" >> "$REPORT_MD"; }
 
-section() {
-    echo -e "\n============================================================"
-    echo "  $1"
-    echo "============================================================"
-}
+write_md "# RBJT Global – 自动化 E2E 健康检查报告"
+write_md "生成时间：$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+write_md "BASE_URL：$BASE_URL\n"
 
-write_md() {
-    echo -e "$1" >> "$REPORT_MD"
-}
+summary_gateway="fail"
+summary_frontend="fail"
+summary_register="fail"
+summary_login="fail"
+summary_cart="skip"
+summary_order="skip"
+summary_payment="skip"
+summary_quote="skip"
 
-############################################################
-# 初始化报告
-############################################################
-echo "" > "$REPORT_MD"
-
-section "1) 环境准备"
-
-log "创建报告目录：$REPORT_DIR"
-log "Markdown 报告：$REPORT_MD"
-log "JSON 报告：$REPORT_JSON"
-
-write_md "# RBJT Global – 自动化 E2E 健康检查报告\n"
-write_md "生成时间：$(date)\n"
-
-############################################################
-# 2) 核心组件健康检查
-############################################################
-
-section "2) Gateway 健康检查"
-
-GATEWAY_URL="http://127.0.0.1:9000/health"
-
-if curl -s "$GATEWAY_URL" | grep -q '"status":'; then
-    log "Gateway OK"
-    write_md "### Gateway 状态：正常\n"
+log "1) Gateway 健康检查"
+if curl -fsS "$BASE_URL/health" | grep -q '"status":"ok"'; then
+  summary_gateway="ok"
+  write_md "### Gateway：✅ 正常"
 else
-    log "Gateway ERROR"
-    write_md "### Gateway 状态：❌ 失败\n"
+  write_md "### Gateway：❌ 异常"
 fi
 
-############################################################
-# 3) 前端健康检查
-############################################################
-
-section "3) 前端健康检查"
-
-FRONTEND_URL="http://127.0.0.1"
-
-if curl -s "$FRONTEND_URL" | grep -q '<html'; then
-    log "Frontend OK"
-    write_md "### 前端：正常\n"
+log "2) 前端页面检查"
+if curl -fsS "$BASE_URL/" | grep -qi '<html'; then
+  summary_frontend="ok"
+  write_md "### Frontend：✅ 正常"
 else
-    log "Frontend ERROR"
-    write_md "### 前端：❌ 无响应\n"
+  write_md "### Frontend：❌ 无响应"
 fi
 
-############################################################
-# 4) 用户注册 + 登录模拟
-############################################################
+TMP_EMAIL="tester_$(date +%s)@example.com"
+TMP_PASS="Rbjt!23456"
+TOKEN=""
+ORDER_ID=""
 
-section "4) 用户注册 / 登录 API 测试"
+log "3) 用户注册"
+REGISTER_RES=$(curl -sS -X POST "$BASE_URL/api/auth/register" -H "Content-Type: application/json" \
+  -d "{\"email\":\"$TMP_EMAIL\",\"password\":\"$TMP_PASS\"}" || true)
 
-API_URL="http://127.0.0.1:9000/api/users"
-
-TMP_USER="tester_$(date +%s)"
-TMP_PASS="rbjt123456"
-
-REGISTER_RES=$(curl -s -X POST "$API_URL/register" -H "Content-Type: application/json" \
-    -d "{\"username\":\"$TMP_USER\",\"password\":\"$TMP_PASS\"}")
-
-if echo "$REGISTER_RES" | grep -q '"id":'; then
-    log "注册成功"
-    write_md "### 注册：成功\n"
+if echo "$REGISTER_RES" | grep -q '"status":"ok"'; then
+  summary_register="ok"
+  TOKEN=$(echo "$REGISTER_RES" | python3 -c 'import sys, json; print(json.loads(sys.stdin.read()).get("token", ""))')
+  write_md "### 注册：✅ 成功（$TMP_EMAIL）"
 else
-    log "注册失败"
-    write_md "### 注册：❌ 失败\n"
+  write_md "### 注册：❌ 失败"
+  write_md "\`\`\`json\n$REGISTER_RES\n\`\`\`"
 fi
 
-LOGIN_RES=$(curl -s -X POST "$API_URL/login" -H "Content-Type: application/json" \
-    -d "{\"username\":\"$TMP_USER\",\"password\":\"$TMP_PASS\"}")
+log "4) 用户登录"
+LOGIN_RES=$(curl -sS -X POST "$BASE_URL/api/auth/login" -H "Content-Type: application/json" \
+  -d "{\"email\":\"$TMP_EMAIL\",\"password\":\"$TMP_PASS\"}" || true)
 
-if echo "$LOGIN_RES" | grep -q '"token":'; then
-    TOKEN=$(echo "$LOGIN_RES" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
-    log "登录成功"
-    write_md "### 登录：成功\n"
+if echo "$LOGIN_RES" | grep -q '"status":"ok"'; then
+  summary_login="ok"
+  TOKEN=$(echo "$LOGIN_RES" | python3 -c 'import sys, json; print(json.loads(sys.stdin.read()).get("token", ""))')
+  write_md "### 登录：✅ 成功"
 else
-    log "登录失败"
-    write_md "### 登录：❌ 失败\n"
+  write_md "### 登录：❌ 失败"
+  write_md "\`\`\`json\n$LOGIN_RES\n\`\`\`"
 fi
 
-############################################################
-# 5) 订单流程模拟
-############################################################
+if [ -n "$TOKEN" ]; then
+  log "5) 购物车 -> 下单 -> 支付"
 
-section "5) 下单流程"
-
-ORDER_URL="http://127.0.0.1:9000/api/orders"
-
-CREATE_ORDER_RES=$(curl -s -X POST "$ORDER_URL" \
+  ADD_CART_RES=$(curl -sS -X POST "$BASE_URL/api/cart/add" \
     -H "Authorization: Bearer $TOKEN" \
     -H "Content-Type: application/json" \
-    -d '{"productId":1, "qty":1}')
+    -d '{"productId":1,"quantity":1}' || true)
 
-if echo "$CREATE_ORDER_RES" | grep -q '"orderId":'; then
-    ORDER_ID=$(echo "$CREATE_ORDER_RES" | sed -n 's/.*"orderId":\([0-9]*\).*/\1/p')
-    log "下单成功：$ORDER_ID"
-    write_md "### 下单：成功（订单号 $ORDER_ID）\n"
-else
-    log "下单失败"
-    write_md "### 下单：❌ 失败\n"
+  if echo "$ADD_CART_RES" | grep -q '"status":"ok"'; then
+    summary_cart="ok"
+    write_md "### 加购：✅ 成功"
+  else
+    summary_cart="fail"
+    write_md "### 加购：❌ 失败"
+    write_md "\`\`\`json\n$ADD_CART_RES\n\`\`\`"
+  fi
+
+  SUBMIT_RES=$(curl -sS -X POST "$BASE_URL/api/order/submit" \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" || true)
+
+  if echo "$SUBMIT_RES" | grep -q '"status":"ok"'; then
+    summary_order="ok"
+    ORDER_ID=$(echo "$SUBMIT_RES" | python3 -c 'import sys, json; print(json.loads(sys.stdin.read()).get("order", {}).get("id", ""))')
+    write_md "### 下单：✅ 成功（订单 $ORDER_ID）"
+  else
+    summary_order="fail"
+    write_md "### 下单：❌ 失败"
+    write_md "\`\`\`json\n$SUBMIT_RES\n\`\`\`"
+  fi
+
+  if [ -n "$ORDER_ID" ]; then
+    PAY_RES=$(curl -sS -X POST "$BASE_URL/api/payment/pay" \
+      -H "Authorization: Bearer $TOKEN" \
+      -H "Content-Type: application/json" \
+      -d "{\"orderId\":$ORDER_ID}" || true)
+
+    if echo "$PAY_RES" | grep -q '"status":"ok"'; then
+      summary_payment="ok"
+      write_md "### 支付：✅ 成功"
+    else
+      summary_payment="fail"
+      write_md "### 支付：❌ 失败"
+      write_md "\`\`\`json\n$PAY_RES\n\`\`\`"
+    fi
+  fi
 fi
 
-############################################################
-# 6) 输出 JSON 报告
-############################################################
+log "6) 报价链路"
+QUOTE_RES=$(curl -sS -X POST "$BASE_URL/api/quotes/calculate" -H "Content-Type: application/json" -d '{
+  "customer_name":"QA Bot",
+  "customer_email":"qa@example.com",
+  "destination_country":"AE",
+  "incoterm":"FOB",
+  "source_site":"rbjtglobal.com",
+  "items":[
+    {
+      "product_sku":"SK-001",
+      "product_name":"Demo Part",
+      "quantity":100,
+      "unit_cost_usd":0.58,
+      "weight_kg":15,
+      "volume_cbm":0.08,
+      "carton_count":4
+    }
+  ]
+}' || true)
 
-section "6) 生成 JSON 报告"
+if echo "$QUOTE_RES" | grep -q '"status":"ok"'; then
+  summary_quote="ok"
+  write_md "### 报价：✅ 成功"
+else
+  summary_quote="fail"
+  write_md "### 报价：❌ 失败"
+  write_md "\`\`\`json\n$QUOTE_RES\n\`\`\`"
+fi
 
-python3 <<EOF
+python3 <<EOF_JSON
 import json
 summary = {
-    "timestamp": "$(date)",
-    "gateway_health": "ok",
-    "web": "ok",
-    "user_test": "$TMP_USER",
+  "timestamp": "$(date -u +'%Y-%m-%dT%H:%M:%SZ')",
+  "base_url": "$BASE_URL",
+  "gateway": "$summary_gateway",
+  "frontend": "$summary_frontend",
+  "register": "$summary_register",
+  "login": "$summary_login",
+  "cart": "$summary_cart",
+  "order": "$summary_order",
+  "payment": "$summary_payment",
+  "quote": "$summary_quote",
+  "test_user_email": "$TMP_EMAIL"
 }
-json.dump(summary, open("$REPORT_JSON", "w"), indent=2)
-EOF
+with open("$REPORT_JSON", "w", encoding="utf-8") as f:
+  json.dump(summary, f, ensure_ascii=False, indent=2)
+EOF_JSON
 
-log "JSON 报告生成完毕"
+write_md "\n---\n检查完成，JSON：$REPORT_JSON"
 
-############################################################
-# 收尾
-############################################################
-
-section "检查完毕"
-
-write_md "\n---\n"
-write_md "报告自动生成完毕。\n"
-
-log "报告位置："
-log " - Markdown: $REPORT_MD"
-log " - JSON:     $REPORT_JSON"
-
-exit 0
+log "Markdown: $REPORT_MD"
+log "JSON: $REPORT_JSON"

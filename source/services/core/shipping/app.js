@@ -70,7 +70,7 @@ app.get('/track/:orderId', async (req, res) => {
   }
 });
 
-const port = process.env.PORT || 4100;
+const port = process.env.PORT || 4106;
 app.listen(port, () => {
   console.log('RBJT Global shipping-service listening on port ' + port);
 });

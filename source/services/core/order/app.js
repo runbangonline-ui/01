@@ -213,7 +213,7 @@ app.get('/internal/orders', requireRole(['staff', 'admin', 'root']), (req, res) 
   res.json({ items: [] });
 });
 
-const port = process.env.PORT || 4100;
+const port = process.env.PORT || 4103;
 app.listen(port, () => {
   console.log('RBJT Global order-service listening on port ' + port);
 });

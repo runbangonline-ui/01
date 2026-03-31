@@ -60,7 +60,7 @@ app.post('/products/:id/stock', authMiddleware, async (req, res) => {
   }
 });
 
-const port = process.env.PORT || 4100;
+const port = process.env.PORT || 4102;
 app.listen(port, () => {
   console.log('RBJT Global product-service listening on port ' + port);
 });
