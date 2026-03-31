@@ -1,0 +1,27 @@
+version: '3.9'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: rbjt-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-rbjt_prod}
+      MYSQL_USER: ${MYSQL_USER:-rbjt_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-rbjt_app_pwd}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - rbjt_mysql_data:/var/lib/mysql
+
+volumes:
+  rbjt_mysql_data:
