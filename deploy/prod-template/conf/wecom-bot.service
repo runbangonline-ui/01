@@ -1,0 +1,17 @@
+[Unit]
+Description=RBJT WeCom Lobster Task Bot
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/srv/prod-active/integrations/wecom
+EnvironmentFile=/srv/monitor/wecom-bot.env
+ExecStart=/usr/bin/env python3 /srv/prod-active/integrations/wecom/wecom_bot.py
+Restart=always
+RestartSec=3
+StandardOutput=append:/srv/monitor/wecom-bot.stdout.log
+StandardError=append:/srv/monitor/wecom-bot.stderr.log
+
+[Install]
+WantedBy=multi-user.target

@@ -10,6 +10,7 @@ REPO_ROOT=/srv/srv
 DEPLOY_ROOT=$REPO_ROOT/deploy
 ACTIVE_FILE=/srv/monitor/active_env.json
 VERSION_FILE=/srv/monitor/active_version.json
+WECOM_ENV_FILE=/srv/monitor/wecom-bot.env
 NGINX_TEMPLATE=$DEPLOY_ROOT/nginx
 RUNTIME_NGINX_DIR=/srv/nginx
 RUNTIME_ETC_CONF_D=/etc/nginx/conf.d
@@ -99,6 +100,36 @@ ensure_prod_env_files() {
   fi
 }
 
+sync_wecom_bot_files() {
+  local target_wecom_dir="$TARGET_DIR/integrations/wecom"
+
+  echo "➡ 部署企业微信任务入口..."
+  mkdir -p "$target_wecom_dir"
+  mkdir -p /srv/monitor/wecom
+
+  install -m 0644 "$REPO_ROOT/wecom_bot.py" "$target_wecom_dir/wecom_bot.py"
+  install -m 0644 "$REPO_ROOT/task_router.py" "$target_wecom_dir/task_router.py"
+  install -m 0644 "$REPO_ROOT/.env.example" "$target_wecom_dir/.env.example"
+
+  if [ ! -f "$WECOM_ENV_FILE" ]; then
+    echo "⚠ 缺少 wecom-bot.env，自动从 .env.example 生成"
+    install -m 0644 "$REPO_ROOT/.env.example" "$WECOM_ENV_FILE"
+    cat >> "$WECOM_ENV_FILE" <<'EOF'
+TASK_LOG_PATH=/srv/monitor/wecom/task_log.jsonl
+EOF
+  fi
+}
+
+restart_wecom_bot() {
+  local service_template="$DEPLOY_ROOT/prod-template/conf/wecom-bot.service"
+  local service_target="/etc/systemd/system/wecom-bot.service"
+
+  install -m 0644 "$service_template" "$service_target"
+  systemctl daemon-reload
+  systemctl enable wecom-bot.service
+  systemctl restart wecom-bot.service
+}
+
 sync_nginx_templates() {
   echo "➡ 同步 Nginx 模板（模板层 -> 运行层，可重复执行）..."
   prepare_runtime_nginx_dir
@@ -145,6 +176,8 @@ ensure_prod_env_files
 echo "➡ 复制 source 代码..."
 rsync -a "$REPO_ROOT/source/" "$TARGET_DIR/source/"
 
+sync_wecom_bot_files
+
 echo "➡ 复制 env..."
 cp "$DEPLOY_ROOT/prod-template/env/prod-$TARGET.env" "$TARGET_DIR/env/.env"
 
@@ -184,6 +217,8 @@ echo "{\"active\":\"prod-$TARGET\"}" > "$ACTIVE_FILE"
 
 echo "➡ 切换 prod-active 指向 prod-$TARGET..."
 ln -sfn "$TARGET_DIR" "$BASE/prod-active"
+
+restart_wecom_bot
 
 echo "➡ 更新 Nginx upstream 至 prod-$TARGET..."
 ln -sfn "$NGINX_TEMPLATE/upstream-$TARGET.conf" "$NGINX_TEMPLATE/upstream-active.conf"

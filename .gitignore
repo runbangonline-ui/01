@@ -11,3 +11,11 @@ dist/
 .next/
 .turbo/
 coverage/
+
+# Local OS / Python artifacts
+.DS_Store
+__pycache__/
+*.pyc
+
+# Local env files
+.env
